@@ -121,7 +121,7 @@ def findTypeAPI(filePath, test=None) :
     sys.argv = [sys.argv[0]]
     try: 
         exec(testCode, current_namespace, current_namespace)
-    except SystemExit:
+    except (SystemExit, Exception):
         pass
     finally:
         sys.settrace(None)
@@ -604,9 +604,18 @@ def  findEmtpyArgs(chains) :
                 )
 
                 constructor = next(
-                    fn for fn in class_desc["functions"]
-                    if fn["name"] == "__init__"
+                    (fn for fn in class_desc["functions"]
+                     if fn["name"] == "__init__"), None
                 )
+                if constructor is None:
+                    chain["valid"] = False
+                    chain["failure"] = {
+                        "stage": "constructor",
+                        "type": selected_type,
+                        "error": "no __init__ in apisec",
+                    }
+                    constructor_failed = True
+                    break
                 constructor_values = []
                 default_start = (len(constructor['params']) - len(constructor['defaults'])) 
                 for index, param_name in enumerate(constructor['params'])  :
@@ -888,11 +897,236 @@ write_harnesses(full_chains, Path(filePath).stem)
 
 # Get the longest chains ? 
 
-max_index = max(
-    range(len(full_chains)),
-    key=lambda i: len(full_chains[i].get("steps", []))
-)
+if full_chains:
+    max_index = max(
+        range(len(full_chains)),
+        key=lambda i: len(full_chains[i].get("steps", []))
+    )
+    print("Max index:", max_index)
+    print("Max steps:", len(full_chains[max_index].get("steps", [])))
+    print(f"testing chain : " , pickle.dumps(full_chains[max_index]))
+else:
+    print("No chains generated")
 
-print("Max index:", max_index)
-print("Max steps:", len(full_chains[max_index].get("steps", [])))
-print(f"testing chain : " , pickle.dumps(full_chains[max_index]))
+
+# ---- 4.3.3 correctness analysis + fuzz.py generation ----
+observed_pool = []
+for api in all_apis:
+    for values in api.get("input_values", {}).values():
+        observed_pool.extend(values)
+
+
+def reroll_args(src, attempt, idx):
+    random.seed(idx * 10 + attempt)
+    out = []
+    for line in src.splitlines(keepends=True):
+        if not line.startswith("arg"):
+            out.append(line)
+            continue
+        head, sep, tail = line.partition("=")
+        if not sep:
+            out.append(line)
+            continue
+        try:
+            old = ast.literal_eval(tail.strip())
+        except (ValueError, SyntaxError):
+            out.append(line)
+            continue
+        pool = [v for v in observed_pool if type(v) is type(old)]
+        if pool and random.random() < 0.5:
+            new = random.choice(pool)
+        elif isinstance(old, str):
+            new = "".join(random.choices(string.printable,
+                                         k=random.randint(0, 32)))
+        elif isinstance(old, bool):
+            new = random.choice([True, False])
+        elif isinstance(old, int):
+            new = random.randint(-5, 1000)
+        elif isinstance(old, float):
+            new = random.uniform(-1000, 1000)
+        else:
+            out.append(line)
+            continue
+        out.append(f"{head}= {new!r}\n")
+    return "".join(out)
+
+
+target_name = Path(filePath).name
+static_raised = set(findall(r"raise\s+(\w+)", Path(filePath).read_text()))
+covered = set()
+expected_exceptions = set()
+
+
+def make_seeds(chain):
+    fp = chain["fuzz_point"]
+    api = next(x for x in all_apis
+               if tuple(x["api_id"]) == tuple(fp["api_id"]))
+    out = [(v, True) for v in
+           api.get("input_values", {}).get(fp["arg_name"], [])[:8]]
+    t = fp["input_type"]
+    if t in ("int", "float"):
+        out += [(0, True), (1, True), (-1, False)]
+    elif t == "str":
+        out += [("a", True), ("", False)]
+    elif t == "bool":
+        out += [(True, True), (False, True)]
+    elif t == "bytes":
+        out += [(b"a", True), (b"", False)]
+    return out or [("x", False)]
+
+
+def is_library_error(e):
+    cls = type(e)
+    return cls.__module__ != "builtins" or cls.__name__ in static_raised
+
+
+valid_chains = []
+seen = set()
+for idx, chain in enumerate(full_chains):
+    try:
+        src = chain_to_source(chain, Path(filePath).stem)
+    except Exception:
+        continue
+    best = None
+    for attempt in range(3):
+        cand = src if attempt == 0 else reroll_args(src, attempt, idx)
+        dropped = False
+        covs = []
+        for seed, well_formed in make_seeds(chain):
+            lines_hit = set()
+
+            def trace(frame, event, arg):
+                if (event == "line" and
+                        Path(frame.f_code.co_filename).name == target_name):
+                    lines_hit.add(frame.f_lineno)
+                return trace
+
+            sys.settrace(trace)
+            try:
+                exec(cand, {"fuzz_input": seed})
+            except Exception as e:
+                if is_library_error(e):
+                    pass
+                elif well_formed:
+                    dropped = True
+                else:
+                    expected_exceptions.add(type(e).__name__)
+            finally:
+                sys.settrace(None)
+            covs.append(lines_hit)
+            if dropped:
+                break
+        if dropped:
+            continue
+        if len(covs) < 2 or all(c == covs[0] for c in covs[1:]):
+            continue
+        chain_cov = set().union(*covs)
+        if not chain_cov - covered:
+            continue
+        covered.update(chain_cov)
+        best = cand
+        break
+    if best is None:
+        continue
+    code = best.strip()
+    if code in seen:
+        continue
+    seen.add(code)
+    valid_chains.append((idx, code))
+    print(f"Chain {idx}: KEEP")
+
+Path("valid_harness.py").write_text("\n\n===\n\n".join(
+    f"# Chain {i}\n{code}" for i, code in valid_chains))
+
+modules = sorted({line.split()[1].split(".")[0]
+                  for _, code in valid_chains
+                  for line in code.splitlines()
+                  if line.startswith("import ")})
+
+fuzz = '''"""Atheris harness: L1 driver + L2 worker."""
+import sys
+import re
+import random
+import subprocess
+from pathlib import Path
+import atheris
+
+IGNORE = (ValueError, TypeError, AttributeError, OSError, LookupError,
+          AssertionError, EOFError, ModuleNotFoundError, OverflowError,
+          NameError, SyntaxError)
+
+
+def decode(t, data):
+    s = data.decode("utf-8", "replace")
+    if s.startswith("%&$%"):
+        s = s[4:].split("%&$%")[0]
+    if t == "int":
+        try:
+            return int(s)
+        except ValueError:
+            return 0
+    if t == "float":
+        try:
+            return float(s)
+        except ValueError:
+            return 0.0
+    if t == "bool":
+        return bool(s)
+    return s
+
+
+'''
+fuzz += f"MODULE_NAMES = {modules!r}\n\n"
+for idx, code in valid_chains:
+    fuzz_type = full_chains[idx]["fuzz_point"]["input_type"]
+    fuzz += f"def chain_{idx}(data):\n"
+    fuzz += f"    fuzz_input = decode({fuzz_type!r}, data)\n"
+    fuzz += "    try:\n"
+    for line in code.splitlines():
+        fuzz += "        " + line + "\n"
+    fuzz += "    except IGNORE:\n        pass\n\n"
+
+fuzz += "CHAINS = [" + ", ".join(f"chain_{i}" for i, _ in valid_chains) + "]\n\n"
+fuzz += '''if any(a.startswith("--chain=") for a in sys.argv):
+    sys.path.insert(0, str(Path("cpython/Lib").resolve()))
+    with atheris.instrument_imports():
+        for m in MODULE_NAMES:
+            __import__(m)
+    index = int(next(a for a in sys.argv if a.startswith("--chain=")).split("=")[1])
+    argv = [a for a in sys.argv if not a.startswith("--chain=")]
+
+    def TestOneInput(data):
+        CHAINS[index](data)
+
+    atheris.Setup(argv, TestOneInput)
+    atheris.Fuzz()
+else:
+    ids = list(range(len(CHAINS)))
+    if not ids:
+        sys.exit("no valid chains")
+    current = random.choice(ids)
+    budget = 5
+    tried = set()
+    while True:
+        proc = subprocess.run(
+            [sys.executable, __file__, f"--chain={current}",
+             f"-max_total_time={budget}"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        )
+        covs = [int(n) for n in re.findall(rb"cov:\\s*(\\d+)", proc.stderr)]
+        if not covs:
+            break
+        start, end = covs[0], covs[-1]
+        print(f"chain {current}: cov {start} -> {end}, budget {budget}", flush=True)
+        if end > start:
+            budget = min(budget * 2, 30)
+        else:
+            tried.add(current)
+            rest = [c for c in ids if c not in tried]
+            if not rest:
+                tried.clear()
+                rest = ids[:]
+            current = random.choice(rest)
+            budget = 5
+'''
+Path("fuzz.py").write_text(fuzz)
