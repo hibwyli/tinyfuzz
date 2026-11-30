@@ -1086,7 +1086,7 @@ for idx, code in valid_chains:
         fuzz += "        " + line + "\n"
     fuzz += "    except IGNORE:\n        pass\n\n"
 
-fuzz += "CHAINS = [" + ", ".join(f"chain_{i}" for i, _ in valid_chains) + "]\n\n"
+fuzz += "CHAINS = {" + ", ".join(f"{i}: chain_{i}" for i, _ in valid_chains) + "}\n\n"
 fuzz += '''if any(a.startswith("--chain=") for a in sys.argv):
     sys.path.insert(0, str(Path("cpython/Lib").resolve()))
     with atheris.instrument_imports():
@@ -1101,31 +1101,57 @@ fuzz += '''if any(a.startswith("--chain=") for a in sys.argv):
     atheris.Setup(argv, TestOneInput)
     atheris.Fuzz()
 else:
-    ids = list(range(len(CHAINS)))
+    ids = list(CHAINS)
     if not ids:
         sys.exit("no valid chains")
     current = random.choice(ids)
     budget = 5
     tried = set()
+    crashed = set()
     while True:
         proc = subprocess.run(
             [sys.executable, __file__, f"--chain={current}",
              f"-max_total_time={budget}"],
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
         )
+        if proc.returncode != 0:
+            arts = list(Path(".").glob("crash-*")) + list(Path(".").glob("oom-*"))
+            art = arts[-1].name if arts else "n/a"
+            print(f"chain {current}: CRASH rc={proc.returncode} artifact={art}",
+                  flush=True)
+            crashed.add(current)
+            rest = [c for c in ids if c not in tried and c not in crashed]
+            if not rest:
+                rest = [c for c in ids if c not in crashed]
+            if not rest:
+                sys.exit("all chains crashed")
+            current = random.choice(rest)
+            budget = 5
+            continue
         covs = [int(n) for n in re.findall(rb"cov:\\s*(\\d+)", proc.stderr)]
         if not covs:
-            break
+            tried.add(current)
+            rest = [c for c in ids if c not in tried and c not in crashed]
+            if not rest:
+                tried.clear()
+                rest = [c for c in ids if c not in crashed]
+            if not rest:
+                sys.exit("all chains exhausted")
+            current = random.choice(rest)
+            budget = 5
+            continue
         start, end = covs[0], covs[-1]
         print(f"chain {current}: cov {start} -> {end}, budget {budget}", flush=True)
         if end > start:
             budget = min(budget * 2, 30)
         else:
             tried.add(current)
-            rest = [c for c in ids if c not in tried]
+            rest = [c for c in ids if c not in tried and c not in crashed]
             if not rest:
                 tried.clear()
-                rest = ids[:]
+                rest = [c for c in ids if c not in crashed]
+            if not rest:
+                sys.exit("all chains exhausted")
             current = random.choice(rest)
             budget = 5
 '''

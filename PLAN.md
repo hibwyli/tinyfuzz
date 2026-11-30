@@ -17,5 +17,5 @@ Check output of atheris with coverage then choose another .
 
 -  App diversity [solved]
 
-
+- Just 70% app has type
 

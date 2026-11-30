@@ -76,23 +76,33 @@ def chain_12(data):
     fuzz_input = decode('int', data)
     try:
         import ipaddress
-        arg0 = 791
+        arg0 = 32
         result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
     except IGNORE:
         pass
 
-def chain_23(data):
-    fuzz_input = decode('str', data)
+def chain_34(data):
+    fuzz_input = decode('int', data)
     try:
         import ipaddress
         arg0 = 1
-        obj0 = ipaddress.IPv4Interface(arg0)
+        obj0 = ipaddress.IPv6Address(arg0)
+        result0 = obj0.__eq__(fuzz_input)
+    except IGNORE:
+        pass
+
+def chain_39(data):
+    fuzz_input = decode('str', data)
+    try:
+        import ipaddress
+        arg0 = 2
+        obj0 = ipaddress.IPv6Interface(arg0)
         result0 = obj0.__eq__(fuzz_input)
     except IGNORE:
         pass
 
 def chain_41(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv6Network(fuzz_input)
@@ -176,17 +186,19 @@ def chain_278(data):
     except IGNORE:
         pass
 
-def chain_295(data):
+def chain_321(data):
     fuzz_input = decode('bool', data)
     try:
         import ipaddress
-        arg0 = '1.1.1.1/24'
+        arg0 = '1.1.1.1/16'
         result0 = ipaddress.ip_network(arg0, fuzz_input)
-        result1 = ipaddress.get_mixed_type_key(result0)
+        arg1 = 568
+        obj0 = ipaddress._IPAddressBase()
+        result1 = obj0._split_addr_prefix(arg0, arg1)
     except IGNORE:
         pass
 
-def chain_340(data):
+def chain_351(data):
     fuzz_input = decode('str', data)
     try:
         import ipaddress
@@ -217,15 +229,26 @@ def chain_566(data):
     fuzz_input = decode('int', data)
     try:
         import ipaddress
-        arg0 = -276
+        arg0 = 32
         result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
         obj0 = ipaddress._IPAddressBase()
         result1 = obj0._report_invalid_netmask(result0)
     except IGNORE:
         pass
 
+def chain_626(data):
+    fuzz_input = decode('int', data)
+    try:
+        import ipaddress
+        arg0 = -929
+        result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
+        obj0 = ipaddress._BaseV4()
+        result1 = obj0._make_netmask(result0)
+    except IGNORE:
+        pass
+
 def chain_684(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
@@ -234,7 +257,7 @@ def chain_684(data):
         pass
 
 def chain_685(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
@@ -243,7 +266,7 @@ def chain_685(data):
         pass
 
 def chain_686(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
@@ -252,7 +275,7 @@ def chain_686(data):
         pass
 
 def chain_687(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
@@ -261,7 +284,7 @@ def chain_687(data):
         pass
 
 def chain_688(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
@@ -270,7 +293,7 @@ def chain_688(data):
         pass
 
 def chain_689(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
@@ -279,7 +302,7 @@ def chain_689(data):
         pass
 
 def chain_690(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
@@ -288,7 +311,7 @@ def chain_690(data):
         pass
 
 def chain_691(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
@@ -296,8 +319,17 @@ def chain_691(data):
     except IGNORE:
         pass
 
+def chain_775(data):
+    fuzz_input = decode('bytes', data)
+    try:
+        import ipaddress
+        obj0 = ipaddress.IPv4Interface(fuzz_input)
+        result0 = obj0.__eq__(fuzz_input)
+    except IGNORE:
+        pass
+
 def chain_776(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
@@ -306,7 +338,7 @@ def chain_776(data):
         pass
 
 def chain_781(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
@@ -315,7 +347,7 @@ def chain_781(data):
         pass
 
 def chain_785(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
@@ -324,7 +356,7 @@ def chain_785(data):
         pass
 
 def chain_786(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
@@ -333,7 +365,7 @@ def chain_786(data):
         pass
 
 def chain_787(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
@@ -342,7 +374,7 @@ def chain_787(data):
         pass
 
 def chain_788(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
@@ -351,7 +383,7 @@ def chain_788(data):
         pass
 
 def chain_789(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
@@ -359,8 +391,19 @@ def chain_789(data):
     except IGNORE:
         pass
 
-def chain_929(data):
+def chain_903(data):
     fuzz_input = decode('str', data)
+    try:
+        import ipaddress
+        arg0 = 1
+        obj0 = ipaddress.IPv4Interface(arg0)
+        result0 = obj0.__eq__(fuzz_input)
+        result1 = obj0.__hash__()
+    except IGNORE:
+        pass
+
+def chain_929(data):
+    fuzz_input = decode('int', data)
     try:
         import ipaddress
         arg0 = '10.1.1.0/26'
@@ -371,7 +414,7 @@ def chain_929(data):
         pass
 
 def chain_975(data):
-    fuzz_input = decode('float', data)
+    fuzz_input = decode('bytes', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Network(fuzz_input)
@@ -379,7 +422,7 @@ def chain_975(data):
     except IGNORE:
         pass
 
-CHAINS = [chain_0, chain_3, chain_6, chain_8, chain_9, chain_12, chain_23, chain_41, chain_46, chain_49, chain_50, chain_142, chain_143, chain_146, chain_188, chain_278, chain_295, chain_340, chain_434, chain_453, chain_566, chain_684, chain_685, chain_686, chain_687, chain_688, chain_689, chain_690, chain_691, chain_776, chain_781, chain_785, chain_786, chain_787, chain_788, chain_789, chain_929, chain_975]
+CHAINS = {0: chain_0, 3: chain_3, 6: chain_6, 8: chain_8, 9: chain_9, 12: chain_12, 34: chain_34, 39: chain_39, 41: chain_41, 46: chain_46, 49: chain_49, 50: chain_50, 142: chain_142, 143: chain_143, 146: chain_146, 188: chain_188, 278: chain_278, 321: chain_321, 351: chain_351, 434: chain_434, 453: chain_453, 566: chain_566, 626: chain_626, 684: chain_684, 685: chain_685, 686: chain_686, 687: chain_687, 688: chain_688, 689: chain_689, 690: chain_690, 691: chain_691, 775: chain_775, 776: chain_776, 781: chain_781, 785: chain_785, 786: chain_786, 787: chain_787, 788: chain_788, 789: chain_789, 903: chain_903, 929: chain_929, 975: chain_975}
 
 if any(a.startswith("--chain=") for a in sys.argv):
     sys.path.insert(0, str(Path("cpython/Lib").resolve()))
@@ -395,28 +438,56 @@ if any(a.startswith("--chain=") for a in sys.argv):
     atheris.Setup(argv, TestOneInput)
     atheris.Fuzz()
 else:
-    ids = list(range(len(CHAINS)))
+    ids = list(CHAINS)
+    if not ids:
+        sys.exit("no valid chains")
     current = random.choice(ids)
     budget = 5
     tried = set()
+    crashed = set()
     while True:
         proc = subprocess.run(
             [sys.executable, __file__, f"--chain={current}",
              f"-max_total_time={budget}"],
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
         )
+        if proc.returncode != 0:
+            arts = list(Path(".").glob("crash-*")) + list(Path(".").glob("oom-*"))
+            art = arts[-1].name if arts else "n/a"
+            print(f"chain {current}: CRASH rc={proc.returncode} artifact={art}",
+                  flush=True)
+            crashed.add(current)
+            rest = [c for c in ids if c not in tried and c not in crashed]
+            if not rest:
+                rest = [c for c in ids if c not in crashed]
+            if not rest:
+                sys.exit("all chains crashed")
+            current = random.choice(rest)
+            budget = 5
+            continue
         covs = [int(n) for n in re.findall(rb"cov:\s*(\d+)", proc.stderr)]
         if not covs:
-            break
+            tried.add(current)
+            rest = [c for c in ids if c not in tried and c not in crashed]
+            if not rest:
+                tried.clear()
+                rest = [c for c in ids if c not in crashed]
+            if not rest:
+                sys.exit("all chains exhausted")
+            current = random.choice(rest)
+            budget = 5
+            continue
         start, end = covs[0], covs[-1]
         print(f"chain {current}: cov {start} -> {end}, budget {budget}", flush=True)
         if end > start:
             budget = min(budget * 2, 30)
         else:
             tried.add(current)
-            rest = [c for c in ids if c not in tried]
+            rest = [c for c in ids if c not in tried and c not in crashed]
             if not rest:
                 tried.clear()
-                rest = ids[:]
+                rest = [c for c in ids if c not in crashed]
+            if not rest:
+                sys.exit("all chains exhausted")
             current = random.choice(rest)
             budget = 5
