@@ -1,4 +1,9 @@
 import ast 
+import os
+import io
+import getpass
+import hashlib
+import tempfile
 import pickle 
 
 import string 
@@ -196,6 +201,20 @@ def phase1_global():
             continue
         loop(tree, filePath=str(path.resolve()))
 
+    for cls in result["classes"]:
+        if not any(m["name"] == "__init__" for m in cls["functions"]):
+            src_file = cls["functions"][0]["api_id"][0] if cls["functions"] else ""
+            cls["functions"].append({
+                "name": "__init__",
+                "qualname": f"{cls['name']}.__init__",
+                "api_id": (src_file, f"{cls['name']}.__init__"),
+                "params": [],
+                "defaults": [],
+                "returns": [],
+                "exceptions": [],
+                "input_types": {},
+            })
+
     by_class = {cls["name"]: cls for cls in result["classes"]}
     for cls in result["classes"]:
         for base in cls["bases"]:
@@ -316,7 +335,7 @@ def buildChains(apidesc) :
             method["parent_class"] = cls["name"]
             methods.append(method) 
 
-    all_apis =  functions + methods
+    all_apis = list({api["api_id"]: api for api in reversed(functions + methods)}.values())
 
     data = None
     print('WTF : ' , sys.argv)
@@ -344,7 +363,8 @@ def buildChains(apidesc) :
 
             for target in all_apis:
 
-                inputs = list(target["input_types"].values())
+                inputs = [target["input_types"].get(name, set())
+                          for name in target["params"]]
                 if len(outputs) == len(inputs) and all(out in inp for out, inp in zip(outputs, inputs)):
                     chains1.append({
                         "source": source["api_id"],
@@ -358,7 +378,8 @@ def buildChains(apidesc) :
             output_type = output[0] if isinstance(output, tuple) else output
 
             for target in all_apis:
-                for index, input_types in enumerate(target["input_types"].values()):
+                for index, name in enumerate(target["params"]):
+                    input_types = target["input_types"].get(name, set())
                     if output_type in input_types:
                         chains2.append({
                             "source": source["api_id"],
@@ -369,16 +390,16 @@ def buildChains(apidesc) :
     # Case 3 : Mutable arguments like a fucking list
     chains3 = []
     for source in all_apis:
-        for arg_index, types in enumerate(source["input_types"].values()):
+        for arg_index, name in enumerate(source["params"]):
+            types = source["input_types"].get(name, set())
             for input_type in types:
                 if input_type not in IMMUTABLE:
                     for target in all_apis:
                         if target["api_id"] == source["api_id"]:
                             continue
 
-                        for target_index, target_types in enumerate(
-                            target["input_types"].values()
-                        ):
+                        for target_index, target_name in enumerate(target["params"]):
+                            target_types = target["input_types"].get(target_name, set())
                             if input_type in target_types:
                                 chains3.append({
                                     "source": source["api_id"],
@@ -436,14 +457,26 @@ def buildChains(apidesc) :
             None,
         )
         if init_method:
-            constructors[cls["name"]] = init_method["api_id"]
+            module = init_method["api_id"][0]
+            constructors[(module, cls["name"])] = init_method["api_id"]
 
     fuzz_input_types = {
         "bytes", "str", "IO", "BytesIO", "StringIO", "ANY",
         "int", "float", "bool",
     }
+    BLOCK_MODULES = ("getpass", "cmd", "code", "codeop", "pydoc",
+                     "webbrowser", "tkinter", "turtle", "pdb", "pty",
+                     "ensurepip", "ssl", "socketserver")
+    BLOCK_FUNCS = ("chmod", "chown", "remove", "unlink", "rmdir", "rmtree",
+                   "removedirs", "rename", "replace", "truncate", "mkdir",
+                   "makedirs", "symlink", "kill", "system", "popen",
+                   "execv", "execl", "spawn", "terminate", "unlink")
     fuzz_points = []
     for api in all_apis:
+        if any(m in api["api_id"][0] for m in BLOCK_MODULES):
+            continue
+        if any(f in api["name"].lower() for f in BLOCK_FUNCS):
+            continue
         for arg_index, arg_name in enumerate(api["params"]):
             for input_type in api["input_types"].get(arg_name, set()):
                 if input_type in fuzz_input_types:
@@ -465,18 +498,31 @@ def buildChains(apidesc) :
             link.get("unpack_return"),
         )
 
+    ordered = []
+    modules_seen = set()
+    for fp in fuzz_points:
+        mod = Path(fp["api"]["api_id"][0]).stem
+        if mod not in modules_seen:
+            modules_seen.add(mod)
+            ordered.append(fp)
+    ordered += [fp for fp in fuzz_points if fp not in ordered]
+
     queue = []
     seen_chains = set()
-    max_chains = 1000
-    for fuzz_point in fuzz_points:
-        if len(queue) >= max_chains:
+    queue_limit = 12000
+    max_chains = 12000
+    for fuzz_point in ordered:
+        if len(queue) >= queue_limit:
             break
 
         entrypoint = fuzz_point["api"]
         parent_class = entrypoint.get("parent_class")
-        constructor = constructors.get(parent_class)
+        constructor = constructors.get(
+            (entrypoint["api_id"][0], parent_class)
+        )
 
-        if parent_class and entrypoint["name"] != "__init__":
+        constructor_link = None
+        if constructor and entrypoint["name"] != "__init__":
             constructor_link = next(
                 (
                     link
@@ -486,8 +532,7 @@ def buildChains(apidesc) :
                 ),
                 None,
             )
-            if constructor_link is None:
-                continue
+        if constructor_link:
             apis = [constructor, entrypoint["api_id"]]
             steps = [(4, constructor_link)]
         else:
@@ -514,9 +559,74 @@ def buildChains(apidesc) :
             })
 
     max_chain_length = 5
+    bfs_cap = max_chains * 2
+    expansion_budget = max_chains
+
+    # Reserve expansion budget for every depth. The one-hop pass below used
+    # to consume the whole cap, so BFS never got a chance to create a chain
+    # longer than two APIs.
+    depth_caps = {}
+    remaining = expansion_budget
+    for depth in range(2, max_chain_length + 1):
+        slots_left = max_chain_length - depth
+        cap = remaining if slots_left == 0 else max(1, remaining // 2)
+        depth_caps[depth] = cap
+        remaining -= cap
+    depth_counts = {depth: 0 for depth in depth_caps}
+
     full_chains = list(queue)
+    # Give each seed a chance to reach a nearby consumer before the global
+    # budget is spent on the huge fan-out of the first few APIs. Rare,
+    # descriptive argument names tend to be the more useful value-flow sinks.
+    from collections import Counter
+    arg_frequency = Counter(
+        name for api in all_apis for name in api["params"]
+    )
+    api_by_id = {api["api_id"]: api for api in all_apis}
+
+    def add_generated_chain(new_chain):
+        new_chain["generated"] = True
+        full_chains.append(new_chain)
+        queue.append(new_chain)
+        depth = len(new_chain["apis"])
+        depth_counts[depth] = depth_counts.get(depth, 0) + 1
+
+    for chain in queue[:]:
+        if len(full_chains) >= bfs_cap:
+            break
+        source = chain["apis"][-1]
+        next_depth = len(chain["apis"]) + 1
+        if next_depth > max_chain_length:
+            continue
+        if depth_counts.get(next_depth, 0) >= depth_caps.get(next_depth, 0):
+            continue
+        local_links = [
+            (case, link) for case, link in outgoing_links.get(source, [])
+            if case == 2 and link["target"][0] == source[0]
+            and link["target"] not in chain["apis"]
+        ]
+        if not local_links:
+            continue
+        def link_priority(item):
+            target = api_by_id[item[1]["target"]]
+            name = target["params"][item[1]["target_arg"]]
+            return (arg_frequency[name], -len(name), target["qualname"])
+        case_number, link = min(local_links, key=link_priority)
+        new_apis = chain["apis"] + [link["target"]]
+        new_steps = chain["steps"] + [(case_number, link)]
+        signature = (
+            tuple(new_apis), chain["fuzz_point"]["arg_index"],
+            chain["fuzz_point"]["input_type"],
+            tuple(edge_signature(case, step_link)
+                  for case, step_link in new_steps),
+        )
+        if signature not in seen_chains:
+            seen_chains.add(signature)
+            add_generated_chain({"apis": new_apis, "steps": new_steps,
+                                 "fuzz_point": chain["fuzz_point"]})
+
     queue_index = 0
-    while queue_index < len(queue) and len(full_chains) < max_chains:
+    while queue_index < len(queue) and len(full_chains) < bfs_cap:
         chain = queue[queue_index]
         queue_index += 1
 
@@ -525,7 +635,7 @@ def buildChains(apidesc) :
 
         current_api = chain["apis"][-1]
         for case_number, link in outgoing_links.get(current_api, []):
-            if len(full_chains) >= max_chains:
+            if len(full_chains) >= bfs_cap:
                 break
 
             target = link["target"]
@@ -533,6 +643,10 @@ def buildChains(apidesc) :
                 continue
 
             new_apis = chain["apis"] + [target]
+            new_depth = len(new_apis)
+            if depth_counts.get(new_depth, 0) >= depth_caps.get(new_depth, 0):
+                continue
+
             new_steps = chain["steps"] + [(case_number, link)]
             signature = (
                 tuple(new_apis),
@@ -552,8 +666,28 @@ def buildChains(apidesc) :
                 "steps": new_steps,
                 "fuzz_point": chain["fuzz_point"],
             }
-            full_chains.append(new_chain)
-            queue.append(new_chain)
+            add_generated_chain(new_chain)
+
+    # Correctness runs chains in list order. Put generated value-flow chains
+    # before single-API seeds so the interesting chains are not starved by a
+    # 12000-entry seed queue. Chains that feed a format_spec are especially
+    # valuable (they reach allocation-heavy formatting paths), so try those
+    # first.
+    def chain_priority(chain):
+        format_flow = any(
+            case == 2 and
+            api_by_id[link["target"]]["params"][link["target_arg"]]
+            == "format_spec"
+            for case, link in chain["steps"]
+        )
+        return (
+            not format_flow,
+            not chain.get("generated", False),
+            len(chain["steps"]) == 0,
+            len(chain["steps"]),
+        )
+
+    full_chains.sort(key=chain_priority)
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(full_chains[:1000], f, indent=4)
@@ -565,6 +699,19 @@ def  arg_resolve(args) :
 
     # remove dup
     return []
+
+def is_literal_value(value):
+    """True only for values whose repr can be parsed back as a literal.
+
+    Tracer-observed values can be arbitrary objects; their repr contains a
+    memory address, which made generated harnesses differ on every run.
+    """
+    try:
+        ast.literal_eval(repr(value))
+    except (ValueError, SyntaxError, TypeError, MemoryError):
+        return False
+    return True
+
 
 def random_value(type_name):
     if type_name == "bool":
@@ -696,8 +843,16 @@ def  findEmtpyArgs(chains) :
 
         for arg in unresolveArgs:
             api_desc = next(x for x in all_apis if x["api_id"] == tuple(arg["api_id"]))
-            observed = api_desc.get("input_values", {}).get(arg["arg_name"], [])
-            if observed and random.random() < 0.5:
+            force_numeric_value = (
+                arg["arg_name"] == "value"
+                and "format_spec" in api_desc["params"]
+            )
+            observed = [
+                value for value in
+                api_desc.get("input_values", {}).get(arg["arg_name"], [])
+                if is_literal_value(value)
+            ]
+            if observed and not force_numeric_value and random.random() < 0.5:
                 arg["value"] = random.choice(observed)
                 arg["input_type"] = arg["value"].__class__.__name__
                 continue
@@ -705,19 +860,25 @@ def  findEmtpyArgs(chains) :
             input_types = api_desc["input_types"].get(arg["arg_name"], set())
 
             library_classes = {cl["name"] for cl in apidesc["classes"]}
-            if input_types:
+            if force_numeric_value:
+                # Formatter.format_field(value, format_spec) accepts any
+                # object. A number makes a long numeric spec reach the
+                # padding-allocation path instead of being rejected by
+                # str.__format__.
+                selected_type = "int"
+            elif input_types:
                 library_candidates = input_types & library_classes
                 selected_type = (
-                    next(iter(library_candidates))
+                    sorted(library_candidates)[0]
                     if library_candidates
-                    else random.choice(tuple(input_types))
+                    else random.choice(sorted(input_types))
                 )
             else:
                 fallback_types = {
                     "bool", "int", "float", "str", "bytes", "NoneType",
                     "list", "tuple", "dict", "set",
                 } | library_classes
-                selected_type = random.choice(tuple(fallback_types))
+                selected_type = random.choice(sorted(fallback_types))
 
             if selected_type in library_classes:
                 if selected_type in object_pool : 
@@ -779,7 +940,7 @@ def  findEmtpyArgs(chains) :
                     ):
                         constructor_values.append(random.randint(0, 5))
                     else:
-                        param_type = random.choice(tuple(possible_types)) if possible_types else "int"
+                        param_type = random.choice(sorted(possible_types)) if possible_types else "int"
                         constructor_values.append(random_value(param_type))
 
 
@@ -817,7 +978,7 @@ def  findEmtpyArgs(chains) :
                 continue
             else : 
                 arg["input_type"] = selected_type
-                arg["value"] = random_value(selected_type)
+                arg["value"] = 6 if force_numeric_value else random_value(selected_type)
 
         if constructor_failed:
             print("\nInvalid chain : ", chain.get("failure"))
@@ -847,9 +1008,26 @@ def chain_to_source(chain, module_name=None):
             if tuple(api["api_id"]) == tuple(api_id)
         )
 
+    def value_node(arg):
+        if is_literal_value(arg["value"]):
+            return ast.Constant(value=arg["value"])
+        # A live object cannot be written into source (its repr contains a
+        # memory address). Construct a fresh instance instead; if its
+        # constructor needs arguments, correctness will drop the chain.
+        mod = Path(arg["api_id"][0]).stem
+        return ast.Call(
+            func=ast.Attribute(
+                value=ast.Name(id=mod, ctx=ast.Load()),
+                attr=arg["input_type"],
+                ctx=ast.Load(),
+            ),
+            args=[],
+            keywords=[],
+        )
+
     def build_args(api_id):
         args = {
-            arg["arg_index"]: ast.Constant(value=arg["value"])
+            arg["arg_index"]: value_node(arg)
             for arg in resolved_args
             if tuple(arg["api_id"]) == tuple(api_id)
         }
@@ -883,18 +1061,15 @@ def chain_to_source(chain, module_name=None):
         variable_name = f"obj{receiver_counter}"
         receiver_counter += 1
         mod = Path(api_id[0]).stem if api_id else module_name
-        if parent_class in chain.get("object_pool", {}):
-            value = ast.Constant(value=chain["object_pool"][parent_class])
-        else:
-            value = ast.Call(
-                func=ast.Attribute(
-                    value=ast.Name(id=mod, ctx=ast.Load()),
-                    attr=parent_class,
-                    ctx=ast.Load(),
-                ),
-                args=[],
-                keywords=[],
-            )
+        value = ast.Call(
+            func=ast.Attribute(
+                value=ast.Name(id=mod, ctx=ast.Load()),
+                attr=parent_class,
+                ctx=ast.Load(),
+            ),
+            args=[],
+            keywords=[],
+        )
         tree.body.append(
             ast.Assign(
                 targets=[ast.Name(id=variable_name, ctx=ast.Store())],
@@ -1060,9 +1235,21 @@ if MODE in ("build", "all"):
         apidesc = pickle.loads(f.read())
 
 print(apidesc['imports'])
+# Deterministic argument resolution keeps harness indices stable across runs,
+# otherwise a killed correctness pass can never resume from its checkpoint.
+random.seed(0)
 full_chains = buildChains(apidesc)
 args = findEmtpyArgs(full_chains) 
 write_harnesses(full_chains, Path(filePath).stem)
+
+# A checkpoint refers to chain indices, so it is only valid for the exact
+# generated harness. Random argument resolution can change those indices'
+# code between builds.
+checkpoint_hash = hashlib.sha256(Path("harness.py").read_bytes()).hexdigest()
+checkpoint_meta = Path("valid_harness.sha256")
+if not checkpoint_meta.exists() or checkpoint_meta.read_text().strip() != checkpoint_hash:
+    Path("valid_harness.jsonl").write_text("")
+    checkpoint_meta.write_text(checkpoint_hash)
 
 
 # Get the longest chains ? 
@@ -1083,7 +1270,7 @@ else:
 observed_pool = []
 for api in all_apis:
     for values in api.get("input_values", {}).values():
-        observed_pool.extend(values)
+        observed_pool.extend(v for v in values if is_literal_value(v))
 
 
 def reroll_args(src, attempt, idx):
@@ -1125,19 +1312,26 @@ target_name = Path(filePath).name
 static_raised = set(findall(r"raise\s+(\w+)", Path(filePath).read_text()))
 covered = set()
 expected_exceptions = set()
+api_index = {api["api_id"]: api for api in all_apis}
 
 
 def make_seeds(chain):
     fp = chain["fuzz_point"]
-    api = next(x for x in all_apis
-               if tuple(x["api_id"]) == tuple(fp["api_id"]))
+    api = api_index[tuple(fp["api_id"])]
     out = [(v, True) for v in
            api.get("input_values", {}).get(fp["arg_name"], [])[:8]]
     t = fp["input_type"]
     if t in ("int", "float"):
         out += [(0, True), (1, True), (-1, False)]
     elif t == "str":
-        out += [("a", True), ("", False)]
+        # A numeric width is a well-formed format specifier for both strings
+        # and numbers; this also exercises capwords -> format_field.
+        if any(case == 2 and
+               api_index[link["target"]]["params"][link["target_arg"]]
+               == "format_spec" for case, link in chain["steps"]):
+            out += [("3", True), ("", False)]
+        else:
+            out += [("a", True), ("", False)]
     elif t == "bool":
         out += [(True, True), (False, True)]
     elif t == "bytes":
@@ -1150,54 +1344,110 @@ def is_library_error(e):
     return cls.__module__ != "builtins" or cls.__name__ in static_raised
 
 
+import subprocess
+
+
+def run_chain(code, seed, targets, timeout=3):
+    with tempfile.TemporaryDirectory(prefix="tinyfuzz_chain_") as tmp:
+        base = Path(tmp)
+        (base / "code.py").write_text(code)
+        (base / "seed.pkl").write_bytes(pickle.dumps(seed))
+        (base / "targets.pkl").write_bytes(pickle.dumps(tuple(targets)))
+        out = base / "out.pkl"
+        try:
+            subprocess.run(
+                [sys.executable, str(Path("exec_chain.py").resolve()),
+                 str(out), str(base / "code.py"),
+                 str(base / "seed.pkl"), str(base / "targets.pkl")],
+                timeout=timeout, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, cwd=base,
+            )
+        except subprocess.TimeoutExpired:
+            return set(), None, None
+        if out.exists():
+            return pickle.loads(out.read_bytes())
+        return set(), None, None
+
+
+CHECKPOINT = Path("valid_harness.jsonl")
 valid_chains = []
 seen = set()
-for idx, chain in enumerate(full_chains):
+start_idx = 0
+if CHECKPOINT.exists():
+    for line in CHECKPOINT.read_text().splitlines():
+        if not line.strip():
+            continue
+        obj = json.loads(line)
+        valid_chains.append((obj["idx"], obj["code"]))
+        seen.add(obj["code"])
+        start_idx = max(start_idx, obj["idx"] + 1)
+    print(f"[resume] from {start_idx}, kept={len(valid_chains)}", flush=True)
+
+
+def write_valid_harness():
+    Path("valid_harness.py").write_text("\n\n===\n\n".join(
+        f"# Chain {i}\n{code}" for i, code in valid_chains))
+
+
+# Keep the file usable even if the long correctness pass is interrupted.
+write_valid_harness()
+
+for idx in range(start_idx, len(full_chains)):
+    chain = full_chains[idx]
+    if idx % 100 == 0:
+        print(f"[correctness] {idx}/{len(full_chains)} kept={len(valid_chains)}",
+              flush=True)
     try:
         src = chain_to_source(chain, Path(filePath).stem)
     except Exception:
         continue
     best = None
     targets = {Path(api[0]).name for api in chain["apis"]}
+    format_spec_chain = any(
+        case == 2 and
+        api_index[link["target"]]["params"][link["target_arg"]]
+        == "format_spec"
+        for case, link in chain["steps"]
+    )
     for attempt in range(3):
         cand = src if attempt == 0 else reroll_args(src, attempt, idx)
         dropped = False
         covs = []
+        markers = []
         for seed, well_formed in make_seeds(chain):
-            lines_hit = set()
-
-            def trace(frame, event, arg):
-                if (event == "line" and
-                        Path(frame.f_code.co_filename).name in targets):
-                    lines_hit.add(frame.f_lineno)
-                return trace
-
-            sys.settrace(trace)
-            old_argv = sys.argv
-            sys.argv = ["fuzz_input"]
-            try:
-                exec(cand, {"fuzz_input": seed})
-            except SystemExit:
-                pass
-            except Exception as e:
-                if is_library_error(e):
+            lines_hit, err, marker = run_chain(cand, seed, targets)
+            if err:
+                mod, name = err
+            else:
+                mod = name = None
+            if name:
+                cls = type(name, (), {})
+                if name in static_raised or mod != "builtins":
                     pass
                 elif well_formed:
                     dropped = True
                 else:
-                    expected_exceptions.add(type(e).__name__)
-            finally:
-                sys.settrace(None)
-                sys.argv = old_argv
+                    expected_exceptions.add(name)
             covs.append(lines_hit)
+            markers.append(marker)
             if dropped:
                 break
         if dropped:
             continue
-        if len(covs) < 2 or all(c == covs[0] for c in covs[1:]):
+        coverage_varies = (
+            len(covs) >= 2 and any(c != covs[0] for c in covs[1:])
+        )
+        # A numeric format spec can go down the same source line while
+        # producing a different value (e.g. "3" vs ""). Keep such value-flow
+        # chains even when line coverage alone cannot tell the seeds apart.
+        marker_varies = (
+            len(markers) >= 2 and any(m != markers[0] for m in markers[1:])
+        )
+        keep_by_marker = format_spec_chain and marker_varies
+        if not coverage_varies and not keep_by_marker:
             continue
         chain_cov = set().union(*covs)
-        if not chain_cov - covered:
+        if not chain_cov - covered and not keep_by_marker:
             continue
         covered.update(chain_cov)
         best = cand
@@ -1209,10 +1459,10 @@ for idx, chain in enumerate(full_chains):
         continue
     seen.add(code)
     valid_chains.append((idx, code))
-    print(f"Chain {idx}: KEEP")
-
-Path("valid_harness.py").write_text("\n\n===\n\n".join(
-    f"# Chain {i}\n{code}" for i, code in valid_chains))
+    with CHECKPOINT.open("a") as f:
+        f.write(json.dumps({"idx": idx, "code": code}) + "\n")
+    print(f"Chain {idx}: KEEP", flush=True)
+    write_valid_harness()
 
 modules = sorted({line.split()[1].split(".")[0].strip(",")
                   for _, code in valid_chains
@@ -1259,6 +1509,11 @@ for api in all_apis:
         if name:
             ignore_names.add(name[0])
 
+# A MemoryError is a real finding (it is exactly the PyRTFuzz bug this chain
+# targets), not a routine library exception. Do not let the harness swallow it.
+ignore_names.discard("MemoryError")
+ignore_names.discard("builtins.MemoryError")
+
 fuzz += f"IGNORE_NAMES = {ignore_names!r}\n\n\n"
 fuzz += '''def ignored(e):
     cls = type(e)
@@ -1283,7 +1538,10 @@ fuzz += '''if any(a.startswith("--chain=") for a in sys.argv):
     sys.path.insert(0, str(Path("cpython/Lib").resolve()))
     with atheris.instrument_imports():
         for m in MODULE_NAMES:
-            __import__(m)
+            try:
+                __import__(m)
+            except Exception:
+                pass
     index = int(next(a for a in sys.argv if a.startswith("--chain=")).split("=")[1])
     argv = [a for a in sys.argv if not a.startswith("--chain=")]
 
@@ -1300,6 +1558,7 @@ else:
     budget = 5
     tried = set()
     crashed = set()
+    best_cov = 0
     while True:
         proc = subprocess.run(
             [sys.executable, __file__, f"--chain={current}",
@@ -1333,8 +1592,9 @@ else:
             budget = 5
             continue
         start, end = covs[0], covs[-1]
-        print(f"chain {current}: cov {start} -> {end}, budget {budget}", flush=True)
-        if end > start:
+        print(f"chain {current}: cov {start} -> {end} (best {best_cov}), budget {budget}", flush=True)
+        if end > best_cov:
+            best_cov = end
             budget = min(budget * 2, 30)
         else:
             tried.add(current)

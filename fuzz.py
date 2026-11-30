@@ -30,7 +30,7 @@ def decode(t, data):
     return s
 
 
-IGNORE_NAMES = {'AssertionError', 'v', 'ftplib.all_errors', 'exceptions.CancelledError', 'FormatError', 'UnsupportedOperation', 'IndentationError', 'defect', 'Fault', 'ArgumentError', 're.error', 'TruncatedHeaderError', 'UnknownProtocol', 'error_temp', 'NNTPError', 'a_s.all_defects', 'DistutilsPlatformError', 'socket.gaierror', 'exc.with_traceback', 'expat.error', 'CertificateError', 'DistutilsExecError', 'IncompleteRead', 'exceptions.IncompleteReadError', 'errors.HeaderParseError', 'MemoryError', 'AddressValueError', 'SMTPAuthenticationError', 'UnicodeError', 'DistutilsGetoptError', 'errors.MultipartConversionError', 'error_perm', 'CCompilerError', 'QueueFull', 'ftperrors', 'e', 'SMTPDataError', 'UnicodeDecodeError', 'TokenError', 'ConversionError', 'RegError', 'RuntimeError', 'CompressionError', 'http.client.HTTPException', 'typ', 'UnicodeEncodeError', 'ZoneInfoNotFoundError', '_GiveupOnFastCopy', 'xml.dom.InvalidCharacterErr', 'TarError', 'InterruptedError', 'err', 'tokenize.TokenError', 'http.client.RemoteDisconnected', 'self.abort', 'xml.dom.NoModificationAllowedErr', 'QueueEmpty', 'CannotSendRequest', 'SAXNotRecognizedException', '_reraised_exceptions', 'PermissionError', 'SMTPHeloError', 'ImportError', 'self._error', 'OptionValueError', 'KeyError', 'xml.dom.HierarchyRequestErr', 'struct.error', 'DuplicateOptionError', 'NotConnected', 'SameFileError', 'SMTPRecipientsRefused', 'BadZipFile', 'Exception', 'ChildProcessError', 'py_exc', 'val', 'exceptions.SendfileNotAvailableError', 'last_exception', 'EOFError', 'EmptyHeaderError', 'ParseEscape', 'ZipImportError', 'LookupError', 'SpecialFileError', 'socket.timeout', 'self._exception', 'DistutilsByteCompileError', 'http.client.LineTooLong', 'PyCompileError', 'xml.dom.IndexSizeErr', 'KeyboardInterrupt', 'BdbQuit', 'xml.dom.NotFoundErr', 'SMTPConnectError', 'xml.dom.WrongDocumentErr', 'error_proto', 'Full', 'SMTPException', 'EOFHeaderError', 'ModuleNotFoundError', 'SMTPServerDisconnected', 'io.UnsupportedOperation', 'Verbose', 'message', 'BlockingIOError', 'NotEmptyError', 'SSLError', 'StatisticsError', 'self._trailing_error', 'SMTPResponseException', 'DistutilsFileError', 're', 'IMAP4.error', 'SystemExit', 'InterpolationMissingOptionError', 'exceptions.TimeoutError', 'Error', 'FileExistsError', 'StopIteration', 'DistutilsModuleError', 'NannyNag', 'ftplib.error_perm', 'LargeZipFile', 'exc', 'timeout', 'HeaderParseError', 'URLError', 'UnknownFileError', 'InterpolationDepthError', '_InvalidEwError', 'termios.error', 'SAXNotSupportedException', 'DistutilsSetupError', 'NoSuchMailboxError', 'ContentTooShortError', 'InvalidFileException', 'BaseException', 'NNTPPermanentError', 'getopt.GetoptError', '_GiveupOnSendfile', 'event', 'RecursionError', 'CannotSendHeader', 'NotImplementedError', 'LibError', 'ProtocolError', 'ValueError', 'source.error', 'exc_info', 'OSError', 'AttributeError', 'SAXReaderNotAvailable', 'IndexError', 'ExtractError', 'JSONDecodeError', 'DistutilsError', 'getopt.error', 'ResponseError', 'LinkError', 'socket.error', 'OverflowError', 'DistutilsInternalError', 'uu.Error', 'TypeError', 'urllib.error.HTTPError', 'binascii.Error', 'FileNotFoundError', 'SMTPNotSupportedError', 'exceptions.LimitOverrunError', 'LZMAError', 'symlink_exception', 'xml.dom.InuseAttributeErr', 'BrokenPipeError', 'StopAsyncIteration', 'SyntaxError', 'NNTPDataError', 'xml.dom.NamespaceErr', 'CookieError', 'dat', 'NNTPReplyError', 'SubsequentHeaderError', 'error', 'exception', 'DistutilsArgError', 'InvalidHeaderError', 'py_compile.PyCompileError', 'GetoptError', 'ExternalClashError', 'ZeroDivisionError', 'IllegalMonthError', 'DistutilsOptionError', 'ZipAppError', 'errors.CharsetError', 'CompileError', 'urllib.error.URLError', '_error', 'DuplicateSectionError', 'error_reply', 'HeaderError', 'StreamError', 'd.exception', 'ConnectionError', 'NoOptionError', 'NameError', 'self.error', 'ReadError', 'IsADirectoryError', 'Empty', 'exceptions.InvalidStateError', 'SMTPSenderRefused', 'CycleError', 'exceptions', 'ResponseNotReady', 'HTTPError', 's.error', 'xml.dom.NotSupportedErr', 'NoSectionError', 'self.readonly', 'IllegalWeekdayError'}
+IGNORE_NAMES = {'EOFError', 'e', 'defect', 'socket.gaierror', 'source.error', 'http.client.HTTPException', 'timeout', 'StopAsyncIteration', 'NameError', 'ContentTooShortError', 'NannyNag', '_GiveupOnFastCopy', 'LZMAError', 'BrokenPipeError', 'SameFileError', 'IMAP4.error', 'binascii.Error', 'py_exc', 'xml.dom.InuseAttributeErr', 'exception', 'ResponseNotReady', 'TokenError', 'termios.error', 'exceptions.IncompleteReadError', 'IndexError', 'EmptyHeaderError', 'IncompleteRead', 'Fault', 'ConversionError', 'NotImplementedError', 'DistutilsByteCompileError', 'NNTPReplyError', 'error', 'event', 'error_temp', 'self.readonly', 'URLError', 'SystemExit', 'InvalidFileException', 'RecursionError', 're', 'dat', 'DistutilsGetoptError', 'self.abort', 'socket.timeout', 'LookupError', 'ZipAppError', 'SMTPException', 'EOFHeaderError', 'UnknownFileError', 'BlockingIOError', 'HeaderError', 'TypeError', 'NoOptionError', 'typ', 'xml.dom.WrongDocumentErr', 'UnicodeDecodeError', 'InterpolationDepthError', 'self.error', 'self._trailing_error', 'error_perm', 'HTTPError', 'FileExistsError', 'DistutilsOptionError', 'OptionValueError', 'SyntaxError', 'InvalidHeaderError', 'socket.error', 'DistutilsError', 'errors.CharsetError', 'xml.dom.NotSupportedErr', 'DuplicateSectionError', 'BadZipFile', 'xml.dom.IndexSizeErr', 's.error', 'DistutilsExecError', '_reraised_exceptions', 'Empty', 'DistutilsPlatformError', 'SubsequentHeaderError', 'last_exception', 'StatisticsError', 'SMTPSenderRefused', 'HeaderParseError', 'exceptions.TimeoutError', 'SSLError', 'http.client.LineTooLong', 'IllegalMonthError', 'CompileError', 'Exception', 'SAXNotRecognizedException', 'TarError', 'AssertionError', 'xml.dom.HierarchyRequestErr', 'UnicodeEncodeError', 'UnsupportedOperation', 'urllib.error.HTTPError', 'py_compile.PyCompileError', 'CannotSendRequest', 'exceptions.CancelledError', 'Full', 'NotConnected', 'CompressionError', 'ImportError', 'SMTPConnectError', 'RegError', 'DuplicateOptionError', 'OverflowError', 'a_s.all_defects', 'AttributeError', 'io.UnsupportedOperation', 'Error', 'QueueEmpty', 'ParseEscape', 'DistutilsSetupError', 'NoSuchMailboxError', 'PyCompileError', 'CertificateError', 'PermissionError', 'TruncatedHeaderError', 'ExternalClashError', 'expat.error', 'JSONDecodeError', 'OSError', 'symlink_exception', 'ArgumentError', 'GetoptError', 'FormatError', 'error_proto', 're.error', 'AddressValueError', 'IsADirectoryError', '_InvalidEwError', 'ftplib.error_perm', 'UnknownProtocol', 'ZeroDivisionError', 'StreamError', 'exc_info', '_GiveupOnSendfile', 'exceptions.LimitOverrunError', 'xml.dom.InvalidCharacterErr', 'ZipImportError', 'val', 'RuntimeError', 'xml.dom.NamespaceErr', 'UnicodeError', 'SAXReaderNotAvailable', 'ResponseError', 'xml.dom.NoModificationAllowedErr', 'SMTPNotSupportedError', 'v', 'LibError', 'BaseException', 'LargeZipFile', 'SMTPHeloError', 'SMTPAuthenticationError', 'CCompilerError', 'DistutilsInternalError', 'ValueError', 'errors.MultipartConversionError', 'DistutilsFileError', 'exc', 'QueueFull', 'exceptions.InvalidStateError', 'FileNotFoundError', 'SMTPRecipientsRefused', 'Verbose', 'NNTPPermanentError', 'urllib.error.URLError', 'NoSectionError', 'ExtractError', 'uu.Error', 'http.client.RemoteDisconnected', 'ChildProcessError', 'SMTPDataError', 'CannotSendHeader', 'ProtocolError', 'InterruptedError', 'NNTPDataError', 'InterpolationMissingOptionError', 'self._exception', 'ftperrors', 'getopt.GetoptError', 'd.exception', 'xml.dom.NotFoundErr', 'struct.error', 'SAXNotSupportedException', 'ReadError', 'NotEmptyError', 'getopt.error', '_error', 'KeyboardInterrupt', 'self._error', 'DistutilsModuleError', 'NNTPError', 'ftplib.all_errors', 'LinkError', 'exceptions.SendfileNotAvailableError', 'CycleError', 'IndentationError', 'err', 'exc.with_traceback', 'CookieError', 'error_reply', 'tokenize.TokenError', 'SMTPResponseException', 'ZoneInfoNotFoundError', 'DistutilsArgError', 'SpecialFileError', 'SMTPServerDisconnected', 'KeyError', 'errors.HeaderParseError', 'IllegalWeekdayError', 'BdbQuit', 'StopIteration', 'message', 'exceptions', 'ConnectionError'}
 
 
 def ignored(e):
@@ -39,532 +39,357 @@ def ignored(e):
             f"{cls.__module__}.{cls.__name__}" in IGNORE_NAMES)
 
 
-MODULE_NAMES = ['_osx_support', '_pydecimal', '_pyio', 'base64', 'bz2', 'calendar', 'compileall', 'difflib', 'dis', 'fileinput', 'fnmatch', 'ftplib', 'functools', 'getopt', 'gettext', 'glob', 'gzip', 'hashlib', 'heapq', 'hmac', 'imaplib', 'ipaddress', 'linecache', 'locale', 'lzma', 'mimetypes']
+MODULE_NAMES = ['_pyio', 'base64', 'calendar', 'dis', 'fnmatch', 'getopt', 'heapq', 'locale', 'lzma', 'pickle', 'shlex', 'socket', 'statistics', 'string', 'textwrap']
+
+def chain_0(data):
+    fuzz_input = decode('str', data)
+    try:
+        import string
+        result0 = string.capwords(fuzz_input)
+        arg0 = 6
+        obj0 = string.Formatter()
+        result1 = obj0.format_field(arg0, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_1(data):
     fuzz_input = decode('str', data)
     try:
-        import _osx_support
-        arg0 = '"M\r~-K!d{t[GF6c>6e_M@\r)Qt;oJTW'
-        result0 = _osx_support.compiler_fixup(fuzz_input, arg0)
+        import string
+        arg0 = '4\nM|?\nz`ldd9<\x0bR)Ye97\\xTzv#'
+        result0 = string.capwords(arg0, fuzz_input)
+        arg1 = 6
+        obj0 = string.Formatter()
+        result1 = obj0.format_field(arg1, result0)
     except Exception as e:
         if not ignored(e):
             raise
 
-def chain_6(data):
+def chain_4(data):
     fuzz_input = decode('str', data)
     try:
-        import _pydecimal
-        result0 = _pydecimal.setcontext(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_10(data):
-    fuzz_input = decode('str', data)
-    try:
-        import _pyio
-        arg0 = 'FbiO6'
-        result0 = _pyio.open(arg0, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_70(data):
-    fuzz_input = decode('str', data)
-    try:
-        import base64
-        result0 = base64.b32encode(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_71(data):
-    fuzz_input = decode('str', data)
-    try:
-        import base64
-        result0 = base64.b32decode(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_72(data):
-    fuzz_input = decode('bool', data)
-    try:
-        import base64
-        arg0 = '3DLvS}B}9omCiz|mcr&uF{q(3x+E8|Rv'
-        result0 = base64.b32decode(arg0, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_75(data):
-    fuzz_input = decode('str', data)
-    try:
-        import base64
-        result0 = base64.b16decode(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_76(data):
-    fuzz_input = decode('bool', data)
-    try:
-        import base64
-        arg0 = '-xYR=KKWBa1Q*<_HT#lw-}4v0Jn8a8'
-        result0 = base64.b16decode(arg0, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_86(data):
-    fuzz_input = decode('int', data)
-    try:
-        import base64
-        result0 = base64.b85encode(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_88(data):
-    fuzz_input = decode('int', data)
-    try:
-        import base64
-        result0 = base64.b85decode(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_122(data):
-    fuzz_input = decode('str', data)
-    try:
-        import bz2
-        arg0 = '|HV\x0b6A U\x0cPJX-IE{<'
-        result0 = bz2.open(arg0, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_126(data):
-    fuzz_input = decode('int', data)
-    try:
-        import bz2
-        arg0 = 'y3'
-        result0 = bz2.compress(arg0, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_127(data):
-    fuzz_input = decode('str', data)
-    try:
-        import bz2
-        result0 = bz2.decompress(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_135(data):
-    fuzz_input = decode('int', data)
-    try:
-        import calendar
-        result0 = calendar.isleap(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_138(data):
-    fuzz_input = decode('int', data)
-    try:
-        import calendar
-        arg0 = -259
-        arg1 = -191
-        result0 = calendar.weekday(fuzz_input, arg0, arg1)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_142(data):
-    fuzz_input = decode('int', data)
-    try:
-        import calendar
-        arg0 = 355
-        result0 = calendar.monthrange(arg0, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_143(data):
-    fuzz_input = decode('int', data)
-    try:
-        import calendar
-        result0 = calendar.setfirstweekday(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_194(data):
-    fuzz_input = decode('str', data)
-    try:
-        import compileall
-        arg0 = 572
-        arg1 = 'OS\x0b{x+\\c)\x0c|HGi\r\'\x0cap<Fi]<C "y0 ['
-        arg2 = False
-        arg3 = '[/=\t%\x0biOa'
-        result0 = compileall.compile_dir(fuzz_input, arg0, arg1, arg2, arg3)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_218(data):
-    fuzz_input = decode('int', data)
-    try:
-        import compileall
-        result0 = compileall.compile_path(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_330(data):
-    fuzz_input = decode('str', data)
-    try:
-        import difflib
-        arg0 = ['+R>*8tA6.u']
-        result0 = difflib.get_close_matches(fuzz_input, arg0)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_331(data):
-    fuzz_input = decode('int', data)
-    try:
-        import difflib
-        arg0 = 'R'
-        arg1 = [416.5787620645972, -991.3776734640412, 586.6712690065633, 429.806690648732]
-        result0 = difflib.get_close_matches(arg0, arg1, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_370(data):
-    fuzz_input = decode('int', data)
-    try:
-        import dis
-        result0 = dis.pretty_flags(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_377(data):
-    fuzz_input = decode('str', data)
-    try:
-        import dis
-        result0 = dis.findlabels(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_664(data):
-    fuzz_input = decode('int', data)
-    try:
-        import fileinput
-        arg0 = [False, True, False, True, False]
+        import string
+        obj0 = string.Formatter()
+        arg0 = [b'\x93\xe9w\xd9\x84n\x177\x06F!\xe5\x08\xf2\xad', b'r\xe4f\x94A7tF\x81\x1aXs\xc5\xa9\x1e~P\xd7\x05\xa9\x9ay%\xa4\n\xff', b'pe\x16\x15\xf5\xf3\x06S\x86Z\xdf\x9c\x9f\x8f\x87\x1dt\x9b\x87|J\x96']
         arg1 = None
-        result0 = fileinput.input(arg0, arg1, fuzz_input)
+        result0 = obj0.vformat(fuzz_input, arg0, arg1)
+        arg2 = 6
+        result1 = obj0.format_field(arg2, result0)
     except Exception as e:
         if not ignored(e):
             raise
 
-def chain_669(data):
-    fuzz_input = decode('str', data)
-    try:
-        import fnmatch
-        arg0 = 'm'
-        result0 = fnmatch.fnmatch(fuzz_input, arg0)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_672(data):
-    fuzz_input = decode('str', data)
-    try:
-        import fnmatch
-        arg0 = 'Lc|\x0cj=*ajyTM"*-gB^'
-        result0 = fnmatch.fnmatchcase(fuzz_input, arg0)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_676(data):
-    fuzz_input = decode('str', data)
-    try:
-        import ftplib
-        result0 = ftplib.parse150(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_687(data):
-    fuzz_input = decode('int', data)
-    try:
-        import functools
-        result0 = functools.lru_cache(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_702(data):
-    fuzz_input = decode('str', data)
-    try:
-        import getopt
-        arg0 = [b'I\xf1\x1d\xe9Q"\xcfa\xaf\xda\xe0\x07K-`\xbd\xff\x10Z', b'\xc8\xcf\xa9\xfez\xe1\x92\xa9zF\xdb', b'', b'\xb8\x85\x05O\xda\xaa\xdfY)S\x95,\xc6\xde\x1d\x0c\xdc\nx\xfd\x89\xef']
-        result0 = getopt.getopt(arg0, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_713(data):
-    fuzz_input = decode('str', data)
-    try:
-        import gettext
-        result0 = gettext.c2py(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_734(data):
-    fuzz_input = decode('int', data)
-    try:
-        import gettext
-        arg0 = '1CaA(D_E#cQX1GRC4PXLY~kl>yT'
-        arg1 = '})i)=<B{c`V6n9g\r'
-        arg2 = 'T)M\r6H2JucY+]NuNaa~=v~=K\\]vx\tH,'
-        result0 = gettext.dngettext(arg0, arg1, arg2, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_746(data):
-    fuzz_input = decode('int', data)
-    try:
-        import gettext
-        arg0 = '#wM&"IF#\\8o>Y?.a{i<n6|r.1X9t,'
-        arg1 = ''
-        arg2 = 'd3mK^4fL'
-        arg3 = 'o\rS9wC2r3,sp!'
-        result0 = gettext.dnpgettext(arg0, arg1, arg2, arg3, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_760(data):
-    fuzz_input = decode('int', data)
-    try:
-        import gettext
-        arg0 = '+Xm#b'
-        arg1 = '{4+OQ!;\n\x0bj6zlLYrDbA-\\lc3U'
-        arg2 = '},\nG<\x0b0O*"0\\TKf#$ULoUJV~;YHP+'
-        result0 = gettext.npgettext(arg0, arg1, arg2, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_765(data):
-    fuzz_input = decode('str', data)
-    try:
-        import glob
-        arg0 = '+(9jf}l/,7]/"#g%o7L=sxhO'
-        result0 = glob.glob0(fuzz_input, arg0)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_767(data):
-    fuzz_input = decode('str', data)
-    try:
-        import glob
-        arg0 = ''
-        result0 = glob.glob1(fuzz_input, arg0)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_768(data):
-    fuzz_input = decode('str', data)
-    try:
-        import glob
-        arg0 = "Ob'RAsXJHea`jKeGVZtbP\x0b|kffy"
-        result0 = glob.glob1(arg0, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_771(data):
-    fuzz_input = decode('str', data)
-    try:
-        import gzip
-        result0 = gzip.open(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_774(data):
-    fuzz_input = decode('str', data)
-    try:
-        import gzip
-        arg0 = '6="*\t"[CYV&[d~i?.m)g><b}IP'
-        result0 = gzip.open(arg0, fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_783(data):
-    fuzz_input = decode('str', data)
-    try:
-        import hashlib
-        arg0 = '|Zv"9dAu \t\x0bvXK?\'EQXe;T'
-        arg1 = 'V-=>2jI/\\R(H{P9KaT:>Yk(~5o\n'
-        arg2 = 'Xl\r*SJ|zf[G'
-        result0 = hashlib.pbkdf2_hmac(fuzz_input, arg0, arg1, arg2)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_794(data):
-    fuzz_input = decode('int', data)
-    try:
-        import heapq
-        arg0 = [False, False, True]
-        result0 = heapq.nsmallest(fuzz_input, arg0)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_796(data):
-    fuzz_input = decode('int', data)
-    try:
-        import heapq
-        arg0 = [False, True, False]
-        result0 = heapq.nlargest(fuzz_input, arg0)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_798(data):
-    fuzz_input = decode('str', data)
-    try:
-        import hmac
-        result0 = hmac.new(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_828(data):
-    fuzz_input = decode('str', data)
-    try:
-        import imaplib
-        result0 = imaplib.Internaldate2tuple(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_829(data):
-    fuzz_input = decode('int', data)
-    try:
-        import imaplib
-        result0 = imaplib.Int2AP(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_885(data):
-    fuzz_input = decode('str', data)
-    try:
-        import ipaddress
-        result0 = ipaddress.ip_address(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_886(data):
-    fuzz_input = decode('str', data)
-    try:
-        import ipaddress
-        result0 = ipaddress.ip_network(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_888(data):
-    fuzz_input = decode('str', data)
-    try:
-        import ipaddress
-        result0 = ipaddress.ip_interface(fuzz_input)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_923(data):
-    fuzz_input = decode('str', data)
-    try:
-        import linecache
-        arg0 = -114
-        result0 = linecache.getline(fuzz_input, arg0)
-    except Exception as e:
-        if not ignored(e):
-            raise
-
-def chain_947(data):
+def chain_12(data):
     fuzz_input = decode('bool', data)
     try:
         import locale
         result0 = locale.getpreferredencoding(fuzz_input)
+        result1 = locale.normalize(result0)
     except Exception as e:
         if not ignored(e):
             raise
 
-def chain_969(data):
+def chain_13(data):
+    fuzz_input = decode('int', data)
+    try:
+        import heapq
+        arg0 = [615]
+        result0 = heapq.nlargest(fuzz_input, arg0)
+        arg1 = True
+        result1 = heapq.merge(result0, arg1)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_183(data):
     fuzz_input = decode('str', data)
     try:
-        import lzma
-        arg0 = 533
-        arg1 = 940
-        arg2 = -194
-        arg3 = 'z'
-        arg4 = [True, True, True, True]
-        arg5 = '5hAgTw\r*\nUK'
-        arg6 = 'M&?OHO@?Q38U0Muic\rkv8]C2~Ym'
-        result0 = lzma.open(fuzz_input, arg0, arg1, arg2, arg3, arg4, arg5, arg6)
+        import textwrap
+        arg0 = 'b*IO_'
+        result0 = textwrap.indent(fuzz_input, arg0)
+        arg1 = -717
+        arg2 = 'P8O3^o+\x0c`Qw(S{o(fE:AszB0e-('
+        obj0 = textwrap.TextWrapper()
+        result1 = obj0.__init__(arg1, arg2, result0)
     except Exception as e:
         if not ignored(e):
             raise
 
-def chain_982(data):
+def chain_185(data):
+    fuzz_input = decode('str', data)
+    try:
+        import textwrap
+        result0 = textwrap.dedent(fuzz_input)
+        arg0 = 141
+        arg1 = '"n'
+        obj0 = textwrap.TextWrapper()
+        result1 = obj0.__init__(arg0, arg1, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_186(data):
+    fuzz_input = decode('str', data)
+    try:
+        import textwrap
+        arg0 = 979
+        result0 = textwrap.shorten(fuzz_input, arg0)
+        arg1 = 99
+        arg2 = '|4\x0b+\x0c#0&m\x0b'
+        obj0 = textwrap.TextWrapper()
+        result1 = obj0.__init__(arg1, arg2, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_187(data):
+    fuzz_input = decode('int', data)
+    try:
+        import textwrap
+        arg0 = 'A\tQbN^Z7s(40<fhE'
+        result0 = textwrap.shorten(arg0, fuzz_input)
+        arg1 = 873
+        arg2 = 'JSIZx?A:1AL{'
+        obj0 = textwrap.TextWrapper()
+        result1 = obj0.__init__(arg1, arg2, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_200(data):
+    fuzz_input = decode('str', data)
+    try:
+        import statistics
+        result0 = statistics.median_grouped(fuzz_input)
+        obj0 = statistics.NormalDist()
+        result1 = obj0.__init__(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_202(data):
+    fuzz_input = decode('str', data)
+    try:
+        import statistics
+        result0 = statistics.median(fuzz_input)
+        arg0 = '._:JQN=Pu<x&}\x0c.}1[*.'
+        result1 = statistics.stdev(arg0, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_203(data):
+    fuzz_input = decode('str', data)
+    try:
+        import statistics
+        result0 = statistics.harmonic_mean(fuzz_input)
+        arg0 = ",?}'|hj\x0c!}7~OOWiMMo\nb~P)\x0c;+"
+        result1 = statistics.median_grouped(arg0, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_204(data):
+    fuzz_input = decode('str', data)
+    try:
+        import statistics
+        result0 = statistics.fmean(fuzz_input)
+        arg0 = 'U#A9Mx`km'
+        result1 = statistics.stdev(arg0, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_205(data):
+    fuzz_input = decode('str', data)
+    try:
+        import socket
+        result0 = socket.getfqdn(fuzz_input)
+        obj0 = socket.socket()
+        result1 = obj0.__init__(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_213(data):
+    fuzz_input = decode('str', data)
+    try:
+        import shlex
+        result0 = shlex.quote(fuzz_input)
+        obj0 = shlex.shlex()
+        result1 = obj0.__init__(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_214(data):
+    fuzz_input = decode('str', data)
+    try:
+        import shlex
+        result0 = shlex.split(fuzz_input)
+        result1 = shlex.join(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_215(data):
+    fuzz_input = decode('bool', data)
+    try:
+        import shlex
+        arg0 = "[W!W,}GfwZ\\~&&}'A<"
+        result0 = shlex.split(arg0, fuzz_input)
+        result1 = shlex.join(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_216(data):
+    fuzz_input = decode('bool', data)
+    try:
+        import shlex
+        arg0 = "Cjx%jXK'l\x0b{fS#'S!\rN,5Z<(c|3"
+        result0 = shlex.split(arg0, fuzz_input)
+        result1 = shlex.join(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_239(data):
+    fuzz_input = decode('int', data)
+    try:
+        import pickle
+        result0 = pickle.encode_long(fuzz_input)
+        result1 = pickle.decode_long(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_256(data):
     fuzz_input = decode('int', data)
     try:
         import lzma
-        arg0 = 'M'
+        arg0 = 'n||E5Q\\^d($6m/b'
         result0 = lzma.decompress(arg0, fuzz_input)
+        arg1 = 'GYj3\x0c%fNVd^CLJ-G:]n6]Oy?+nPr;wv'
+        arg2 = 726
+        arg3 = -379
+        arg4 = -601
+        obj0 = lzma.LZMAFile()
+        result1 = obj0.__init__(arg1, arg2, arg3, arg4, result0)
     except Exception as e:
         if not ignored(e):
             raise
 
-def chain_998(data):
+def chain_308(data):
+    fuzz_input = decode('int', data)
+    try:
+        import heapq
+        arg0 = [b'']
+        result0 = heapq.nsmallest(fuzz_input, arg0)
+        arg1 = False
+        result1 = heapq.merge(result0, arg1)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_318(data):
     fuzz_input = decode('str', data)
     try:
-        import mimetypes
-        result0 = mimetypes.guess_type(fuzz_input)
+        import getopt
+        arg0 = 'h =`SqC?;\x0bX`]_Fac'
+        result0 = getopt.short_has_arg(fuzz_input, arg0)
+        arg1 = [411, 377, -847]
+        arg2 = '^AN.PW9V6\nVux?q#y+HtuNE'
+        arg3 = ['l{9OicyW7p.{\ndao{lp4ae\x0b_qdbkZ', 'mJN?N]GhE<Y|)(}', ']}}mN"4FY[4w', '[2?]/T` {/ uRm1b*IW ']
+        result1 = getopt.do_shorts(arg1, result0, arg2, arg3)
     except Exception as e:
         if not ignored(e):
             raise
 
-CHAINS = {1: chain_1, 6: chain_6, 10: chain_10, 70: chain_70, 71: chain_71, 72: chain_72, 75: chain_75, 76: chain_76, 86: chain_86, 88: chain_88, 122: chain_122, 126: chain_126, 127: chain_127, 135: chain_135, 138: chain_138, 142: chain_142, 143: chain_143, 194: chain_194, 218: chain_218, 330: chain_330, 331: chain_331, 370: chain_370, 377: chain_377, 664: chain_664, 669: chain_669, 672: chain_672, 676: chain_676, 687: chain_687, 702: chain_702, 713: chain_713, 734: chain_734, 746: chain_746, 760: chain_760, 765: chain_765, 767: chain_767, 768: chain_768, 771: chain_771, 774: chain_774, 783: chain_783, 794: chain_794, 796: chain_796, 798: chain_798, 828: chain_828, 829: chain_829, 885: chain_885, 886: chain_886, 888: chain_888, 923: chain_923, 947: chain_947, 969: chain_969, 982: chain_982, 998: chain_998}
+def chain_327(data):
+    fuzz_input = decode('str', data)
+    try:
+        import fnmatch
+        arg0 = [b'<x\xa8', b'd\x91\x9b\x93\xfa\x87p\xdd\xc3\x80\n\x0cB\xc8\x9bi\x92\x027\x9f\xb7S\xee\x98\xf5\x87\xba\xef\x95,', b'\x03', b'\x11y\x8b\xe4CO\x0b-Z7\xa0\x11\x98\xa7q\xd1', b'\xd3E']
+        result0 = fnmatch.filter(arg0, fuzz_input)
+        arg1 = ')'
+        result1 = fnmatch.fnmatch(arg1, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_369(data):
+    fuzz_input = decode('int', data)
+    try:
+        import dis
+        result0 = dis.pretty_flags(fuzz_input)
+        arg0 = -673
+        arg1 = 840
+        obj0 = dis.Bytecode()
+        result1 = obj0.__init__(arg0, arg1, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_387(data):
+    fuzz_input = decode('int', data)
+    try:
+        import calendar
+        result0 = calendar.isleap(fuzz_input)
+        arg0 = 557
+        arg1 = 14
+        obj0 = calendar.HTMLCalendar()
+        result1 = obj0.formatmonth(arg0, arg1, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_397(data):
+    fuzz_input = decode('bytes', data)
+    try:
+        import base64
+        result0 = base64.a85decode(fuzz_input)
+        result1 = base64.decode(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_403(data):
+    fuzz_input = decode('str', data)
+    try:
+        import base64
+        result0 = base64.b32decode(fuzz_input)
+        arg0 = -374
+        arg1 = True
+        arg2 = True
+        result1 = base64.a85decode(arg0, arg1, arg2, result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_414(data):
+    fuzz_input = decode('str', data)
+    try:
+        import _pyio
+        arg0 = ';Lj'
+        result0 = _pyio.open(arg0, fuzz_input)
+        obj0 = _pyio.BytesIO()
+        result1 = obj0.__init__(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+CHAINS = {0: chain_0, 1: chain_1, 4: chain_4, 12: chain_12, 13: chain_13, 183: chain_183, 185: chain_185, 186: chain_186, 187: chain_187, 200: chain_200, 202: chain_202, 203: chain_203, 204: chain_204, 205: chain_205, 213: chain_213, 214: chain_214, 215: chain_215, 216: chain_216, 239: chain_239, 256: chain_256, 308: chain_308, 318: chain_318, 327: chain_327, 369: chain_369, 387: chain_387, 397: chain_397, 403: chain_403, 414: chain_414}
 
 if any(a.startswith("--chain=") for a in sys.argv):
     sys.path.insert(0, str(Path("cpython/Lib").resolve()))
     with atheris.instrument_imports():
         for m in MODULE_NAMES:
-            __import__(m)
+            try:
+                __import__(m)
+            except Exception:
+                pass
     index = int(next(a for a in sys.argv if a.startswith("--chain=")).split("=")[1])
     argv = [a for a in sys.argv if not a.startswith("--chain=")]
 
@@ -581,6 +406,7 @@ else:
     budget = 5
     tried = set()
     crashed = set()
+    best_cov = 0
     while True:
         proc = subprocess.run(
             [sys.executable, __file__, f"--chain={current}",
@@ -614,8 +440,9 @@ else:
             budget = 5
             continue
         start, end = covs[0], covs[-1]
-        print(f"chain {current}: cov {start} -> {end}, budget {budget}", flush=True)
-        if end > start:
+        print(f"chain {current}: cov {start} -> {end} (best {best_cov}), budget {budget}", flush=True)
+        if end > best_cov:
+            best_cov = end
             budget = min(budget * 2, 30)
         else:
             tried.add(current)

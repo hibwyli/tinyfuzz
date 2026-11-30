@@ -1,7 +1,6 @@
 # Todo
 
-Combine with atheris . 
-Check output of atheris with coverage then choose another . 
+- We need to implement a layer for direct bugs too ( like the pyrtfuzz )
 
 
 # Question

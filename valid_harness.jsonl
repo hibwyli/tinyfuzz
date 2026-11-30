@@ -1,0 +1,28 @@
+{"idx": 0, "code": "import string\nresult0 = string.capwords(fuzz_input)\narg0 = 6\nobj0 = string.Formatter()\nresult1 = obj0.format_field(arg0, result0)"}
+{"idx": 1, "code": "import string\narg0 = '4\\nM|?\\nz`ldd9<\\x0bR)Ye97\\\\xTzv#'\nresult0 = string.capwords(arg0, fuzz_input)\narg1 = 6\nobj0 = string.Formatter()\nresult1 = obj0.format_field(arg1, result0)"}
+{"idx": 4, "code": "import string\nobj0 = string.Formatter()\narg0 = [b'\\x93\\xe9w\\xd9\\x84n\\x177\\x06F!\\xe5\\x08\\xf2\\xad', b'r\\xe4f\\x94A7tF\\x81\\x1aXs\\xc5\\xa9\\x1e~P\\xd7\\x05\\xa9\\x9ay%\\xa4\\n\\xff', b'pe\\x16\\x15\\xf5\\xf3\\x06S\\x86Z\\xdf\\x9c\\x9f\\x8f\\x87\\x1dt\\x9b\\x87|J\\x96']\narg1 = None\nresult0 = obj0.vformat(fuzz_input, arg0, arg1)\narg2 = 6\nresult1 = obj0.format_field(arg2, result0)"}
+{"idx": 12, "code": "import locale\nresult0 = locale.getpreferredencoding(fuzz_input)\nresult1 = locale.normalize(result0)"}
+{"idx": 13, "code": "import heapq\narg0 = [615]\nresult0 = heapq.nlargest(fuzz_input, arg0)\narg1 = True\nresult1 = heapq.merge(result0, arg1)"}
+{"idx": 183, "code": "import textwrap\narg0 = 'b*IO_'\nresult0 = textwrap.indent(fuzz_input, arg0)\narg1 = -717\narg2 = 'P8O3^o+\\x0c`Qw(S{o(fE:AszB0e-('\nobj0 = textwrap.TextWrapper()\nresult1 = obj0.__init__(arg1, arg2, result0)"}
+{"idx": 185, "code": "import textwrap\nresult0 = textwrap.dedent(fuzz_input)\narg0 = 141\narg1 = '\"n'\nobj0 = textwrap.TextWrapper()\nresult1 = obj0.__init__(arg0, arg1, result0)"}
+{"idx": 186, "code": "import textwrap\narg0 = 979\nresult0 = textwrap.shorten(fuzz_input, arg0)\narg1 = 99\narg2 = '|4\\x0b+\\x0c#0&m\\x0b'\nobj0 = textwrap.TextWrapper()\nresult1 = obj0.__init__(arg1, arg2, result0)"}
+{"idx": 187, "code": "import textwrap\narg0 = 'A\\tQbN^Z7s(40<fhE'\nresult0 = textwrap.shorten(arg0, fuzz_input)\narg1 = 873\narg2 = 'JSIZx?A:1AL{'\nobj0 = textwrap.TextWrapper()\nresult1 = obj0.__init__(arg1, arg2, result0)"}
+{"idx": 200, "code": "import statistics\nresult0 = statistics.median_grouped(fuzz_input)\nobj0 = statistics.NormalDist()\nresult1 = obj0.__init__(result0)"}
+{"idx": 202, "code": "import statistics\nresult0 = statistics.median(fuzz_input)\narg0 = '._:JQN=Pu<x&}\\x0c.}1[*.'\nresult1 = statistics.stdev(arg0, result0)"}
+{"idx": 203, "code": "import statistics\nresult0 = statistics.harmonic_mean(fuzz_input)\narg0 = \",?}'|hj\\x0c!}7~OOWiMMo\\nb~P)\\x0c;+\"\nresult1 = statistics.median_grouped(arg0, result0)"}
+{"idx": 204, "code": "import statistics\nresult0 = statistics.fmean(fuzz_input)\narg0 = 'U#A9Mx`km'\nresult1 = statistics.stdev(arg0, result0)"}
+{"idx": 205, "code": "import socket\nresult0 = socket.getfqdn(fuzz_input)\nobj0 = socket.socket()\nresult1 = obj0.__init__(result0)"}
+{"idx": 213, "code": "import shlex\nresult0 = shlex.quote(fuzz_input)\nobj0 = shlex.shlex()\nresult1 = obj0.__init__(result0)"}
+{"idx": 214, "code": "import shlex\nresult0 = shlex.split(fuzz_input)\nresult1 = shlex.join(result0)"}
+{"idx": 215, "code": "import shlex\narg0 = \"[W!W,}GfwZ\\\\~&&}'A<\"\nresult0 = shlex.split(arg0, fuzz_input)\nresult1 = shlex.join(result0)"}
+{"idx": 216, "code": "import shlex\narg0 = \"Cjx%jXK'l\\x0b{fS#'S!\\rN,5Z<(c|3\"\nresult0 = shlex.split(arg0, fuzz_input)\nresult1 = shlex.join(result0)"}
+{"idx": 239, "code": "import pickle\nresult0 = pickle.encode_long(fuzz_input)\nresult1 = pickle.decode_long(result0)"}
+{"idx": 256, "code": "import lzma\narg0 = 'n||E5Q\\\\^d($6m/b'\nresult0 = lzma.decompress(arg0, fuzz_input)\narg1 = 'GYj3\\x0c%fNVd^CLJ-G:]n6]Oy?+nPr;wv'\narg2 = 726\narg3 = -379\narg4 = -601\nobj0 = lzma.LZMAFile()\nresult1 = obj0.__init__(arg1, arg2, arg3, arg4, result0)"}
+{"idx": 308, "code": "import heapq\narg0 = [b'']\nresult0 = heapq.nsmallest(fuzz_input, arg0)\narg1 = False\nresult1 = heapq.merge(result0, arg1)"}
+{"idx": 318, "code": "import getopt\narg0 = 'h =`SqC?;\\x0bX`]_Fac'\nresult0 = getopt.short_has_arg(fuzz_input, arg0)\narg1 = [411, 377, -847]\narg2 = '^AN.PW9V6\\nVux?q#y+HtuNE'\narg3 = ['l{9OicyW7p.{\\ndao{lp4ae\\x0b_qdbkZ', 'mJN?N]GhE<Y|)(}', ']}}mN\"4FY[4w', '[2?]/T` {/ uRm1b*IW ']\nresult1 = getopt.do_shorts(arg1, result0, arg2, arg3)"}
+{"idx": 327, "code": "import fnmatch\narg0 = [b'<x\\xa8', b'd\\x91\\x9b\\x93\\xfa\\x87p\\xdd\\xc3\\x80\\n\\x0cB\\xc8\\x9bi\\x92\\x027\\x9f\\xb7S\\xee\\x98\\xf5\\x87\\xba\\xef\\x95,', b'\\x03', b'\\x11y\\x8b\\xe4CO\\x0b-Z7\\xa0\\x11\\x98\\xa7q\\xd1', b'\\xd3E']\nresult0 = fnmatch.filter(arg0, fuzz_input)\narg1 = ')'\nresult1 = fnmatch.fnmatch(arg1, result0)"}
+{"idx": 369, "code": "import dis\nresult0 = dis.pretty_flags(fuzz_input)\narg0 = -673\narg1 = 840\nobj0 = dis.Bytecode()\nresult1 = obj0.__init__(arg0, arg1, result0)"}
+{"idx": 387, "code": "import calendar\nresult0 = calendar.isleap(fuzz_input)\narg0 = 557\narg1 = 14\nobj0 = calendar.HTMLCalendar()\nresult1 = obj0.formatmonth(arg0, arg1, result0)"}
+{"idx": 397, "code": "import base64\nresult0 = base64.a85decode(fuzz_input)\nresult1 = base64.decode(result0)"}
+{"idx": 403, "code": "import base64\nresult0 = base64.b32decode(fuzz_input)\narg0 = -374\narg1 = True\narg2 = True\nresult1 = base64.a85decode(arg0, arg1, arg2, result0)"}
+{"idx": 414, "code": "import _pyio\narg0 = ';Lj'\nresult0 = _pyio.open(arg0, fuzz_input)\nobj0 = _pyio.BytesIO()\nresult1 = obj0.__init__(result0)"}
