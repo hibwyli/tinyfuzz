@@ -2,6 +2,8 @@ data.json
 cache.json
 apisec.json
 valid_harness.py
+valid_harness.jsonl
+valid_harness.sha256
 flow.md
 harness.py
 fuzz.py
