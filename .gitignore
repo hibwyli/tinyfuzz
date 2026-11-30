@@ -2,3 +2,9 @@ data.json
 cache.json
 apisec.json
 valid_harness.py
+flow.md
+harness.py
+fuzz.py
+typespec.pkl
+typespec_done.txt
+__pycache__/

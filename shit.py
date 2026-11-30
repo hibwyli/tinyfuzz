@@ -31,12 +31,21 @@ IMMUTABLE = {
 
 
 
+EXCEP_LIST = ("test", "site-packages", "importlib", "concurrent", "subprocess",
+              "multiprocessing", "inspect", "trace", "traceback", "lib2to3",
+              "idlelib", "dbm.ndbm", "dbm.gnu", "msilib", "pdb", "pty",
+              "antigravity", "encodings", "cmd", "code", "codeop", "pydoc",
+              "tkinter", "turtle", "turtledemo", "webbrowser", "ensurepip")
+
+
 def loop(node,current_class=None,current_function=None,filePath=None) : 
 
  
 
     if  isinstance(node,ast.ClassDef) : 
         if current_function is not None  : 
+            return
+        if node.name.startswith("_"):
             return
 
         current_class =  {
@@ -50,6 +59,8 @@ def loop(node,current_class=None,current_function=None,filePath=None) :
             print(f"SHIT : {x}") 
         if current_function is not None : 
 
+            return
+        if node.name.startswith("_") and node.name != "__init__":
             return
         #  Make an id for function name
 
@@ -69,8 +80,13 @@ def loop(node,current_class=None,current_function=None,filePath=None) :
             "defaults" : [ 
                 ast.unparse(x) for x in node.args.defaults
             ]  , 
-            "returns" : [] , 
-            "exceptions" : []  
+            "returns" : [] ,
+            "exceptions" : [],
+            "input_types": {
+                x.arg: {ast.unparse(x.annotation)}
+                for x in (node.args.posonlyargs + node.args.args + node.args.kwonlyargs)
+                if x.arg != "self" and x.annotation is not None
+            },
         }
         if current_class : 
             current_class["functions"].append(current_function)
@@ -161,7 +177,133 @@ def phase1(code,filePath) :
         api["input_values"] = dict(argValues.get(api["api_id"], {}))
 
     # Typed API description
-    return result 
+    return result
+
+
+def phase1_global():
+    result["imports"].clear()
+    result["functions"].clear()
+    result["classes"].clear()
+    for path in sorted(Path("cpython/Lib").rglob("*.py")):
+        rel = str(path.relative_to("cpython/Lib"))
+        if any(ex in rel for ex in EXCEP_LIST):
+            continue
+        if any(part.startswith("_") for part in Path(rel).parts[:-1]):
+            continue
+        try:
+            tree = ast.parse(path.read_text())
+        except Exception:
+            continue
+        loop(tree, filePath=str(path.resolve()))
+
+    by_class = {cls["name"]: cls for cls in result["classes"]}
+    for cls in result["classes"]:
+        for base in cls["bases"]:
+            parent = by_class.get(base)
+            if parent is None:
+                continue
+            have = {m["name"] for m in cls["functions"]}
+            for method in parent["functions"]:
+                if method["name"] in have:
+                    continue
+                copied = dict(method)
+                copied["qualname"] = f"{cls['name']}.{method['name']}"
+                copied["api_id"] = (method["api_id"][0], copied["qualname"])
+                cls["functions"].append(copied)
+
+    apis = [x for x in result["functions"] if not x["name"].startswith("_")]
+    apis += [
+        method for cls in result["classes"] for method in cls["functions"]
+        if not method["name"].startswith("_") or method["name"] == "__init__"
+    ]
+    result["functions"] = [x for x in result["functions"] if x in apis]
+    for cls in result["classes"]:
+        cls["functions"] = [x for x in cls["functions"] if x in apis]
+
+    NAME_TYPES = {'ticks': 'int', 'data': 'str', 'name': 'str', 's': 'str', 'use_datetime': 'bool', 'use_builtin_types': 'bool', 'params': 'dict', 'methodname': 'str', 'methodresponse': 'int', 'encoding': 'str', 'allow_none': 'int', 'max_decode': 'int', 'out': 'Marshaller', 'values': 'tuple', 'write': 'builtin_function_or_method', 'value': 'str', 'escape': 'function', 'tag': 'str', 'attrs': 'dict', 'text': 'str', 'host': 'str', 'handler': 'function', 'request_body': 'bytes', 'verbose': 'int', 'obj': 'ClassWithAnnotation', 'attr': 'str', 'allow_dotted_names': 'bool', 'instance': 'TestInstance', 'function': 'function', 'object': 'int', 'funcs': 'dict', 'classes': 'dict', 'methods': 'dict', 'server_name': 'str', 'package_documentation': 'str', 'sourcelines': 'list', 'unixfrom': 'str', 'payload': 'Message', 'i': 'int', 'decode': 'bool', 'charset': 'str', 'failobj': 'str', 'ctype': 'str', 'type': 'str', 'header': 'str', 'requote': 'bool', 'boundary': 'str', 'preferencelist': 'tuple', 'pair': 'tuple', 'fieldvalues': 'list', 'timeval': 'float', 'localtime': 'bool', 'usegmt': 'bool', 'dt': 'datetime', 'idstring': 'str', 'domain': 'str', 'addr': 'str', 'str': 'str', 'language': 'str', 'errors': 'str', 'fallback_charset': 'str', 'isdst': 'int', 'header_enc': 'int', 'output_charset': 'str', 'string': 'str', 'maxlengths': 'generator', 'pred': 'builtin_function_or_method', 'line': 'str', 'headersonly': 'bool', 'msg': 'str', 'subtype': 'str', 'cte': 'str', 'disposition': 'str', 'filename': 'str', 'cid': 'str', 'headers': 'HTTPMessage', 'message': 'str', 'maintype': 'str', 'key': 'str', 'typekey': 'type', 'bytearray': 'bytes', 'header_bytes': 'bytes', 'maxlinelen': 'int', 'eol': 'str', 'cls': 'type', 'decoded_seq': 'list', 'continuation_ws': 'str', 'octet': 'int', 'c': 'int', 'body': 'str', 'encoded': 'str', 'file': 'str', 'flag': 'str', 'mode': 'int', 'timestamp': 'float', 'cond': 'bool', 'title': 'str', 'application': 'function', 'environ': 'dict', 'wsgi_input': 'BufferedReader', 'wsgi_errors': 'StringIO', 'status': 'str', 'iterator': 'list', 'port': 'int', 'app': 'function', 'server_class': 'type', 'handler_class': 'type', '_name': 'str', '_value': 'str', 'include_query': 'int', 'header_name': 'str', 'fp': 'BytesIO', '_class': 'type', 'default': 'str', 'level': 'int', 'method': 'str', 'url': 'str', 'encode_chunked': 'bool', 't': 'int', 'tz': 'str', 'match': 'Match', 'header_values': 'list', 'lists': 'list', 'ns_headers': 'list', 'A': 'str', 'B': 'str', 'request': 'Request', 'path': 'str', 'h': 'float', 'adict': 'dict', 'mapping': 'dict', 'cookie': 'Cookie', 'now': 'float', 'blocked_domains': 'list', 'policy': 'DefaultCookiePolicy', 'response': 'FakeResponse', 'ignore_discard': 'bool', 'ignore_expires': 'bool', 'K': 'str', 'val': 'str', 'coded_val': 'str', 'input': 'str', 'final': 'bool', 'label': 'str', 'state': 'int', 'max': 'int', 'char': 'str', 'index': 'int', 'pos': 'int', 'extended': 'str', 'j': 'int', 'bias': 'int', 'N': 'int', 'delta': 'int', 'first': 'bool', 'numchars': 'int', 'baselen': 'int', 'deltas': 'list', 'extpos': 'int', 'base': 'str', 'infile': 'str', 'outfile': 'str', 'source': 'str', 'prefix': 'str', 'uri': 'str', 'sysid': 'str', 'notation_name': 'str', 'pubid': 'str', 'context': 'str', 'entities': 'dict', 'qname': 'str', 'content': 'str', 'target': 'str', 'system_id': 'str', 'bytefile': 'BytesIO', 'charfile': 'StringIO', 'exception': 'SAXParseException', 'locator': 'ExpatLocator', 'namespaceURI': 'str', 'localName': 'str', 'node': 'Module', 'attname': 'str', 'qualifiedName': 'str', 'deep': 'int', 'doctype': 'DocumentType', 'publicId': 'str', 'systemId': 'str', 'tagName': 'str', 'qName': 'str', 'id': 'int', 'n': 'int', 'namespaces': 'dict', 'aname': 'str', 'has_internal_subset': 'int', 'stream_or_string': 'str', 'parser': 'ConfigParser', 'chars': 'str', 'element': 'Element', 'parent': 'Element', 'attrib': 'dict', 'xml_declaration': 'bool', 'default_namespace': 'str', 'short_empty_elements': 'bool', 'elem': 'Element', 'tree': 'Element', 'space': 'str', 'events': 'tuple', 'sequence': 'list', 'xml_data': 'str', 'from_file': 'str', 'elements': 'list', 'loader': 'method', 'max_depth': 'int', 'pattern': 'str', 'next': 'method-wrapper', 'token': 'tuple', 'base_name': 'str', 'base_dir': 'str', 'compress': 'str', 'dry_run': 'int', 'owner': 'str', 'group': 'str', 'formats': 'list', 'format': 'int', 'root_dir': 'str', 'version': 'str', 'sources': 'list', 'targets': 'list', 'missing': 'str', 'dir': 'str', 'anchor': 'int', 'is_regex': 'int', 'allfiles': 'list', 'cmd': 'str', 'search_path': 'int', 'executable': 'str', 'v': 'int', 'width': 'int', 'opt': 'str', 'option_table': 'list', 'alias': 'dict', 'negative_alias': 'dict', 'src': 'str', 'dst': 'str', 'preserve_mode': 'int', 'preserve_times': 'int', 'update': 'int', 'link': 'str', 'contents': 'list', 'plat_specific': 'int', 'standard_lib': 'int', 'compiler': 'UnixCCompiler', 'fn': 'str', 'vars': 'dict', 'output_file': 'str', 'objects': 'list', 'output_libname': 'str', 'output_dir': 'str', 'target_desc': 'str', 'output_filename': 'str', 'libraries': 'list', 'library_dirs': 'list', 'runtime_library_dirs': 'list', 'export_symbols': 'list', 'extra_postargs': 'list', 'build_temp': 'str', 'target_lang': 'str', 'pathname': 'str', 'new_root': 'str', 'local_vars': 'dict', 'exc': 'Mock', 'func': 'function', 'args': 'list', 'py_files': 'list', 'optimize': 'int', 'force': 'bool', 'script_name': 'str', 'stop_after': 'str', 'vstring': 'str', 'options': 'list', 'option_order': 'list', 'files': 'list', 'preserve_symlinks': 'int', 'directory': 'str', 'osname': 'str', 'macros': 'list', 'include_dirs': 'list', 'action': 'str', 'head': 'str', 'lang': 'str', 'ext': 'Extension', 'module': 'str', 'module_file': 'str', 'include_bytecode': 'int', 'facility': 'int', 'priority': 'str', 'levelName': 'str', 'record': 'LogRecord', 'queue': 'module', 'fname': 'StringIO', 'defaults': 'dict', 'disable_existing_loggers': 'bool', 'config': 'dict', 'verify': 'function', 'o': 'dict', '_w': 'builtin_function_or_method', 'timeout': 'float', 'cafile': 'str', 'cadefault': 'bool', 'opener': 'OpenerDirector', 'reporthook': 'function', 'l': 'int', 'proto': 'int', 'req': 'Request', 'code': 'str', 'hdrs': 'HTTPMessage', 'proxy': 'str', 'realm': 'str', 'user': 'str', 'passwd': 'str', 'authuri': 'str', 'test': 'tuple', 'http_class': 'MockHTTPClass', 'errcode': 'int', 'errmsg': 'str', 'retry': 'bool', 'useragent': 'str', 'scheme': 'str', 'allow_fragments': 'bool', 'components': 'tuple', 'qs': 'str', 'keep_blank_values': 'bool', 'strict_parsing': 'bool', 'max_num_fields': 'int', 'separator': 'str', 'safe': 'str', 'bs': 'bytes', 'query': 'dict', 'doseq': 'bool', 'quote_via': 'function', 'defport': 'int', 'pid': 'int', 'loop': '_UnixSelectorEventLoop', 'coro': 'coroutine', 'fs': 'list', 'return_when': 'str', 'fut': 'coroutine', 'delay': 'int', 'result': 'int', 'coro_or_future': 'coroutine', 'return_exceptions': 'bool', 'arg': 'str', 'limit': 'int', 'predicate': 'function', 'watcher': 'SafeChildWatcher', 'when': 'Mock', 'callback': 'function', 'executor': 'Mock', 'family': 'AddressFamily', 'flags': 'int', 'sockaddr': 'tuple', 'protocol_factory': 'Mock', 'backlog': 'int', 'start_serving': 'bool', 'transport': 'Mock', 'offset': 'int', 'fallback': 'object', 'pipe': '_SentinelObject', 'stdin': 'int', 'stdout': 'int', 'stderr': 'int', 'fd': 'int', 'sock': 'Mock', 'nbytes': 'int', 'buf': 'int', 'address': 'str', 'sig': 'int', 'enabled': 'Mock', 'signal': 'int', 'main': 'coroutine', 'debug': 'bool', 'factory': 'function', 'future': 'coroutine', 'client_connected_cb': 'function', 'item': 'int', 'sizehint': 'int', 'f': 'BytesIO', 'a': 'int', 'b': 'int', 'frame': 'frame', 'locals': 'dict', 'reader': 'function', 'einfo': 'tuple', 'fmt': 'PlistFormat', 'pdict': 'dict', 'maxlevels': 'int', 'ddir': 'str', 'quiet': 'bool', 'legacy': 'bool', 'workers': 'int', 'stripdir': 'str', 'prependdir': 'str', 'limit_sl_dest': 'str', 'hardlink_dupes': 'bool', 'fullname': 'str', 'skip_curdir': 'int', 'entry': 'dict', 'caps': 'dict', 'MIMEtype': 'str', 'plist': 'list', 'field': 'str', 'seq': 'list', 'x': 'int', 'random': 'Mock', 'population': 'list', 'weights': 'range', 'cum_weights': 'range', 'k': 'int', 'low': 'int', 'high': 'int', 'mu': 'int', 'sigma': 'int', 'lambd': 'float', 'kappa': 'int', 'alpha': 'float', 'beta': 'float', 'strict': 'bool', 'last': 'IPv4Address', 'addresses': 'list', 'shortopts': 'str', 'longopts': 'list', 'opts': 'list', 'optstring': 'str', 'nframes': 'int', 'exclusive_upper_bound': 'int', 'p': 'str', 'statement': 'str', 'sort': 'int', 'globals': 'dict', 'compresslevel': 'int', 'newline': 'str', 'output': 'BytesIO', 'mtime': 'int', 'year': 'int', 'y1': 'int', 'y2': 'int', 'month': 'int', 'day': 'int', 'firstweekday': 'int', 'cols': 'list', 'colwidth': 'int', 'spacing': 'int', 'tuple': 'struct_time', 'theweek': 'list', 'weekday': 'int', 'theyear': 'int', 'themonth': 'int', 'w': 'int', 'm': 'int', 'withyear': 'bool', 'css': 'str', 'addrstring': 'str', 'debuglevel': 'int', 'challenge': 'bytes', 'password': 'str', 'initial_response_ok': 'bool', 'from_addr': 'str', 'to_addrs': 'str', 'mail_options': 'tuple', 'rcpt_options': 'tuple', 'lineno': 'int', 'module_globals': 'dict', 'option': 'str', 'usage': 'str', 'heading': 'str', 'process': 'bool', 'dest': 'str', 'opt_str': 'str', 'formatter': 'IndentedHelpFormatter', 'sitedir': 'str', 'known_paths': 'set', 'comments': 'bool', 'posix': 'bool', 'split_command': 'list', 'tok': 'str', 'f1': 'str', 'f2': 'str', 'shallow': 'bool', 'common': 'list', 'klass': 'type', 'preferred': 'bool', 'using': 'str', 'plural': 'str', 'localedir': 'str', 'all': 'bool', 'class_': 'type', 'codeset': 'list', 'names': 'list', 'msgid1': 'str', 'msgid2': 'str', 'resp': 'str', 'num': 'int', 'date_time': 'int', 'capability': 'str', 'mailbox': 'str', 'readonly': 'bool', 'message_set': 'bytes', 'command': 'str', 'lib': 'str', 'chunksize': 'int', 'release': 'str', 'csd': 'str', 'ptype': 'str', 'versioninfo': 'tuple', 'machine': 'str', 'vendor': 'str', 'vminfo': 'tuple', 'osinfo': 'tuple', 'system': 'str', 'bits': 'str', 'linkage': 'str', 'aliased': 'int', 'terse': 'int', 'folder': 'str', 'actions': 'list', 'groups': 'list', 'namespace': 'UUID', 'timespec': 'str', 'bases': 'tuple', 'kwds': 'dict', 'exec_body': 'function', 'fget': 'function', 'fset': 'function', 'fdel': 'function', 'pat': 'str', 'indent': 'int', 'stmt': 'str', 'setup': 'str', 'timer': 'FakeTimer', 'number': 'int', 'repeat': 'int', '_wrap_timer': 'method', 'inp': 'str', 'lo': 'int', 'hi': 'int', 'typ': 'ABCMeta', 'globalns': 'dict', 'localns': 'dict', 'include_extras': 'bool', 'typename': 'str', 'fields': 'list', 'total': 'bool', 'start': 'str', 'paths': 'list', 'default_factory': '_MISSING_TYPE', 'init': 'bool', 'repr': 'bool', 'hash': 'bool', 'compare': 'bool', 'metadata': 'SimpleNameSpace', 'eq': 'bool', 'order': 'bool', 'unsafe_hash': 'bool', 'frozen': 'bool', 'class_or_instance': 'type', 'dict_factory': 'type', 'tuple_factory': 'type', 'cls_name': 'str', 'exist_ok': 'bool', 'top': 'str', 'topdown': 'bool', 'onerror': 'builtin_function_or_method', 'followlinks': 'bool', 'follow_symlinks': 'bool', 'dir_fd': 'int', 'env': 'dict', 'buffering': 'int', 'max_denominator': 'int', 'length': 'int', 'digits': 'int', 'linkname': 'str', 'members': 'list', 'numeric_owner': 'bool', 'depth': 'int', 'tb': 'traceback', 'co': 'code', 'first_line': 'int', 'lasti': 'int', 'steps': 'list', 'kind': 'str', 'check_home': 'bool', 'expand': 'bool', 'map': 'type', 'use_poll': 'bool', 'count': 'int', 'ignore_all': 'bool', 'suffix': 'str', 'delete': 'bool', 'memo': 'dict', '_nil': 'list', 'zip64': 'bool', 'pwd': 'str', 'comment': 'bytes', 'force_zip64': 'bool', 'member': 'str', 'zinfo_or_arcname': 'str', 'compress_type': 'int', 'add': 'str', 'super': 'type', 'compile_type': 'str', 'list': 'list', 'pack_item': 'method', 'position': 'int', 'unpack_item': 'method', 'category': 'type', 'append': 'bool', 'daemonic': 'bool', 'haystack': 'bytes', 'needle': 'bytes', 'term': 'int', 'repl': 'str', 'maxsplit': 'int', 'in_file': 'BufferedReader', 'out_file': 'BufferedWriter', 'backtick': 'bool', 'protocol': 'int', 'writeback': 'bool', 'dict': 'type', 'stripquotes': 'bool', 'pickle': 'bytes', 'inplace': 'object', 'backup': 'object', 'openhook': 'object', 'data_encoding': 'str', 'file_encoding': 'str', 'rng': 'range', 'keepends': 'bool', 'mod_name': 'str', 'init_globals': 'dict', 'run_name': 'str', 'alter_sys': 'bool', 'path_name': 'str', 'recursive': 'bool', 'section': 'str', 'filenames': 'list', 'raw': 'bool', 'wrapper': 'function', 'wrapped': 'function', 'assigned': 'tuple', 'updated': 'tuple', 'mycmp': 'function', 'maxsize': 'int', 'typed': 'bool', 'debug_override': 'bool', 'details': 'tuple', 'clock_seq': 'int', 'hex': 'builtin_function_or_method', 'bytes': 'type', 'int': 'type', 'buffers': 'list', 'fds': 'list', 'bufsize': 'int', 'maxfds': 'int', 'source_address': 'tuple', 'reuse_port': 'bool', 'dualstack_ipv6': 'bool', 'cert': 'dict', 'hostname': 'str', 'purpose': 'Purpose', 'capath': 'str', 'cadata': 'str', 'keyfile': 'str', 'certfile': 'str', 'server_side': 'bool', 'cert_reqs': 'VerifyMode', 'ssl_version': '_SSLMethod', 'do_handshake_on_connect': 'bool', 'suppress_ragged_eofs': 'bool', 'cert_time': 'str', 'der_cert_bytes': 'bytes', 'pem_cert_string': 'str', 'ca_certs': 'str', 'protocol_code': '_SSLMethod', 'server_hostname': 'str', 'session': 'Session', 'incoming': 'MemoryBIO', 'outgoing': 'MemoryBIO', 'server_name_callback': 'function', 'alpn_protocols': 'list', 'ctx': 'SSLContext', 'quotetabs': 'bool', 'prompt': 'str', 'stream': 'Mock', 'compact': 'bool', 'sort_dicts': 'bool', 'word': 'str', 'possibilities': 'list', 'cutoff': 'float', 'ch': 'str', 'ws': 'str', 'fromfile': 'str', 'tofile': 'str', 'fromfiledate': 'str', 'tofiledate': 'str', 'lineterm': 'str', 'dfunc': 'function', 'charjunk': 'function', 'which': 'str', 'fromlines': 'list', 'tolines': 'list', 'fromdesc': 'str', 'todesc': 'str', 'numlines': 'int', 'interval': 'int', 'xbar': 'float', 'other': 'NormalDist', 'header_str': 'str', 'date': 'date', 'group_pattern': 'str', 'hdr': 'str', 'end': 'int', 'usenetrc': 'bool', 'cfile': 'str', 'dfile': 'str', 'doraise': 'bool', 'invalidation_mode': 'PycInvalidationMode', 'template': 'tuple', 'gid': 'int', 'terminator': 'str', 'funcobj': 'function', 'cm': 'TestCM', 'self': 'Template', 'signalnum': 'Signals', 'how': 'Sigmasks', 'mask': 'tuple', 'ob_type': 'type', 'pickle_function': 'builtin_function_or_method', 'constructor_ob': 'builtin_function_or_method', 'fillvalue': 'str', 'iterable': 'list', 'readline': 'method-wrapper', 'sample': 'str', 'delimiters': 'str', 'argument': 'tuple', 'kwargs': 'object', 'event': 'Event', 'blocking': 'bool', 's1': 'stat_result', 's2': 'stat_result', 'fp1': 'int', 'fp2': 'int', 'cfgdict': 'dict', 'ob': 'function', 'angle': 'int', 'fullcircle': 'float', 'distance': 'int', 'y': 'float', 'digestmod': 'str', 'digest': 'str', 'interpreter': 'str', 'filter': 'function', 'compressed': 'bool', 'archive': 'str', 'banner': 'str', 'exitmsg': 'str', 'sep': 'str', 'format_spec': 'str', 'format_string': 'str', 'importer': 'zipimporter', 'path_item': 'str', 'module_or_name': 'str', 'package': 'str', 'resource': 'str', 'enumeration': 'EnumMeta', 'check': 'int', 'filters': 'list', 'preset': 'str', 'memlimit': 'float', 'dict_type': 'type', 'sort_keys': 'bool', 'skipkeys': 'bool', 'pswd': 'str', 'howmuch': 'int', 'heap': 'list', 'reverse': 'bool', 'func_name': 'tuple', 'left': 'tuple', 'right': 'tuple', 'r': 'float', 'g': 'float', 'q': 'float', 'altchars': 'bytes', 'validate': 'bool', 'casefold': 'bool', 'map01': 'bytes', 'foldspaces': 'bool', 'wrapcol': 'int', 'pad': 'bool', 'adobe': 'bool', 'ignorechars': 'bytes', 'doc': 'str', 'modname': 'str', 'maxlen': 'int', 'cl': 'type', 'cache': 'dict', 'forceload': 'int', 'thing': 'EnumMeta', 'renderer': '_PlainTextDoc', 'symbol': 'str', 'grouping': 'bool', 'monetary': 'bool', 'percent': 'str', 'international': 'bool', 'localename': 'str', 'envvars': 'tuple', 'locale': 'str', 'do_setlocale': 'bool', 'type_comments': 'bool', 'feature_version': 'tuple', 'node_or_string': 'Constant', 'annotate_fields': 'bool', 'include_attributes': 'bool', 'new_node': 'Constant', 'old_node': 'Constant', 'clean': 'bool', 'padded': 'bool', 'ast_obj': 'Module', 'fsrc': 'BufferedReader', 'fdst': '_SocketWriter', 'symlinks': 'bool', 'ignore': 'function', 'copy_function': 'function', 'ignore_dangling_symlinks': 'bool', 'dirs_exist_ok': 'bool', 'ignore_errors': 'bool', 'extra_args': 'list', 'description': 'str', 'extensions': 'list', 'extract_dir': 'str', 'peer': 'tuple', 'rest': 'int', 'acct': 'str', 'blocksize': 'int', 'facts': 'list', 'fromname': 'str', 'toname': 'str', 'dirname': 'str', 'check_hostname': 'str', 'qname_aware_attrs': 'str', 'buflen': 'int', 'is_argument': 'bool', 'method_name': 'str', 'dirs': 'str', 'errorlevel': 'int', 'fullurl': 'str', 'extension': 'str', 'newfile': 'str', 'toplevel': 'int', 'field_names': 'str', 'extra_objects': 'str', 'strip_text': 'str', 'entityName': 'str', 'profile': 'str', 'flushLevel': 'int', 'extra_link_args': 'str', 'stacklevel': 'int', 'appname': 'str', 'field_name': 'str', 'default_name': 'str', 'respect_handler_level': 'int', 'newname': 'str', 'buffer_size': 'int', 'local_hostname': 'str', 'targetpath': 'str', 'extra_preargs': 'str', 'close_fileobj': 'str', 'libname': 'str', 'direct': 'str', 'extrasaction': 'str', 'text_or_uri': 'str', 'ext_name': 'str', 'notationName': 'str', 'flags_or_addr': 'int', 'sampwidth': 'int', 'qname_aware_tags': 'str', 'tabsize': 'int', 'ssl_context': 'str', 'size': 'int', 'is_parameter_entity': 'bool', 'oldname': 'str', 'allow_nan': 'bool', 'time_string': 'str', 'src_dir': 'str', 'epilog': 'str', 'fqname': 'str', 'plat_name': 'str', 'output_progname': 'str', 'subdir': 'str', 'is_pe': 'bool', 'extra_compile_args': 'str', 'fileobj': 'str', 'package_dir': 'str', 'compname': 'str', 'extra': 'str', 'is_class': 'bool', 'max_length': 'int', 'partname': 'str', 'path_specified': 'str', 'endchars': 'str', 'build_dir': 'str', 'env_dir': 'str', 'cert_file': 'str', 'module_name': 'str', 'help_string': 'str', 'counts': 'int', 'other_path': 'str', 'target_is_directory': 'str', 'codecname': 'str', 'funcname': 'str', 'tagname': 'str', 'date_string': 'str', 'fromfile_prefix_chars': 'str', 'comment_url': 'str', 'attrname': 'str', 'optname': 'str', 'key_file': 'str', '_ignored_flags': 'int', 'is_safe': 'bool', 'targetname': 'str', 'name_finfo_dlen_rlen': 'str', 'copybufsize': 'int', 'fileno': 'str', 'skip_host': 'str', 'rename': 'str', 'replace_paths': 'str', 'blksize': 'int', 'hash_name': 'str', 'fixer_names': 'str', 'ename': 'str', 'mailhost': 'str', 'ignore_zeros': 'bool', 'libnames': 'str', 'qnames': 'str', 'convert_charrefs': 'str', 'fieldnames': 'str', 'message_num': 'int', 'doctypeName': 'str', 'packagename': 'str', 'file_or_filename': 'str', 'input_charset': 'str', 'backupCount': 'int', 'newurl': 'str', 'executable_path': 'str', 'option_strings': 'str', 'file_info': 'str', 'maxheaderlen': 'int', 'outputfile': 'str', 'tarfile': 'str', 'name_size': 'str', 'logdir': 'str', 'allow_broadcast': 'bool', '_charset': 'str', 'basename': 'str', 'use_last_error': 'bool', 'display_name': 'str', 'counter': 'int', 'request_text': 'str', 'sslcontext': 'str', 'base_url': 'str', 'len': 'int', 'faultString': 'str', 'is_authenticated': 'bool', 'arcname': 'str', 'path_pattern': 'str', 'dklen': 'int', 'newChild': 'str', 'oldChild': 'str', 'refChild': 'str', 'exc_info': 'bool', 'delim': 'str', 'feature': 'str', 'parameters': 'dict', 'root': 'str', 'stem': 'str', 'call_list': 'list', 'blankline': 'str', 'align': 'str', 'lines': 'list', 'font': 'str', 'hdlr': 'function', 'inheritable': 'bool', 'restype': 'type', 'info': 'str', 'nchannels': 'int', 'framerate': 'int', 'optionstr': 'str', 'content_manager': 'object', 'styles': 'list', 'mechanism': 'str', 'authobject': 'object', 'oldmailbox': 'str', 'newmailbox': 'str', 'limits': 'dict', 'records': 'list', 'option_list': 'list', 'password_mgr': 'object', 'nonce': 'str', 'algorithm': 'str', 'builder': 'object', 'server_title': 'str', 'server_documentation': 'str', 'callable': 'function', 'partial': 'function', 'defects': 'list', 'allowcomments': 'bool', 'hide': 'bool', 'to': 'str', 'utc': 'bool', 'element_factory': 'type', 'dispatcher': 'object', 'dec': 'int', 'plat': 'str', 'message_spec': 'str', 'second': 'int', 'logtype': 'str', 'multithread': 'bool', 'bhi': 'int', 'stdscr': 'object', 'translate': 'dict', 'decl': 'str', 'persistent': 'bool', 'delayfunc': 'function', 'exp': 'float', 'lprefix': 'str', 'rounds': 'int', 'variable': 'str', 'currentTime': 'str', 'space_around_delimiters': 'bool', 'old': 'str', 'ciphers': 'list'}
+    for api in apis:
+        api.setdefault("output_types", set())
+        api.setdefault("input_values", {})
+        for p in api.get("params", []):
+            if not api["input_types"].get(p):
+                t = NAME_TYPES.get(p)
+                if not t and p and not p.startswith("_"):
+                    t = "str"
+                if t:
+                    api["input_types"][p] = {t}
+
+        defaults = api.get("defaults", [])
+        params = api.get("params", [])
+        for i, raw in enumerate(defaults[-len(params):]) if params else []:
+            p = params[i]
+            if api["input_types"].get(p):
+                continue
+            try:
+                v = ast.literal_eval(raw)
+            except Exception:
+                continue
+            t = type(v).__name__
+            if t == "NoneType":
+                continue
+            api["input_types"][p] = {t}
+    def infer_return(expr):
+        if expr is None:
+            return None
+        try:
+            node = ast.parse(expr.strip(), mode="eval").body
+        except Exception:
+            return None
+        if isinstance(node, ast.Constant):
+            return type(node.value).__name__
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set, ast.Dict)):
+            return type(node).__name__
+        if isinstance(node, ast.Call):
+            name = ast.unparse(node.func)
+            if name in ("len", "int", "hash", "id", "abs", "round", "index", "count"):
+                return "int"
+            if name in ("str", "repr"):
+                return "str"
+            if name in ("float",):
+                return "float"
+            if name in ("bool", "isinstance", "issubclass", "hasattr"):
+                return "bool"
+            if name in ("bytes", "bytearray"):
+                return "bytes"
+            if name in ("list", "tuple", "dict", "set"):
+                return name
+        if isinstance(node, ast.BinOp):
+            return "int" if isinstance(node.op, (ast.Add, ast.Sub, ast.Mult)) else "float"
+        if isinstance(node, ast.Compare):
+            return "bool"
+        if isinstance(node, ast.Name):
+            if node.id == "self":
+                return "self"
+            if node.id in ("comments", "resp", "result", "line", "s", "data", "text", "name"):
+                return "str"
+            return None
+        if isinstance(node, ast.Attribute):
+            return "str"
+        expr_l = expr.lower()
+        if "join(" in expr_l or "startswith" in expr_l:
+            return "str"
+        if " is not none" in expr_l or " and " in expr_l or "all(" in expr_l:
+            return "bool"
+        if ".fileno()" in expr_l or "sum(" in expr_l:
+            return "int"
+        if "keysview" in expr_l or "valuesview" in expr_l:
+            return "list"
+        return None
+
+    for api in apis:
+        types = set()
+        for expr in api.get("returns", []):
+            t = infer_return(expr)
+            if t:
+                types.add(t)
+        if types:
+            api["output_types"] = types
+
+    return result
 
 def buildChains(apidesc) : 
     global all_apis  
@@ -197,7 +339,7 @@ def buildChains(apidesc) :
     chains1 = []
     # Case 1 : B(A_output)
     for source in all_apis:
-        for output in source["output_types"]:
+        for output in source.get("output_types", set()):
             outputs = output[1] if isinstance(output, tuple) else [output]
 
             for target in all_apis:
@@ -212,7 +354,7 @@ def buildChains(apidesc) :
     # Case 2  : B(other_args, A_output)
     chains2 = []
     for source in all_apis:
-        for output in source["output_types"]:
+        for output in source.get("output_types", set()):
             output_type = output[0] if isinstance(output, tuple) else output
 
             for target in all_apis:
@@ -637,13 +779,26 @@ def  findEmtpyArgs(chains) :
                     ):
                         constructor_values.append(random.randint(0, 5))
                     else:
-                        param_type = random.choice(tuple(possible_types))
+                        param_type = random.choice(tuple(possible_types)) if possible_types else "int"
                         constructor_values.append(random_value(param_type))
 
 
                 module_name = Path(arg["api_id"][0]).stem
+                if module_name not in sys.modules:
+                    try:
+                        __import__(module_name)
+                    except Exception:
+                        chain["valid"] = False
+                        chain["failure"] = {"stage": "constructor",
+                                            "error": "module/class unavailable"}
+                        constructor_failed = True
+                        break
                 module = sys.modules[module_name]
-                class_object = getattr(module, selected_type)
+                class_object = getattr(module, selected_type, None)
+                if class_object is None:
+                    chain["valid"] = False
+                    constructor_failed = True
+                    break
                 try:
                     obj = class_object(*constructor_values)
                 except Exception as error:
@@ -665,7 +820,7 @@ def  findEmtpyArgs(chains) :
                 arg["value"] = random_value(selected_type)
 
         if constructor_failed:
-            print("\nInvalid chain : ", chain["failure"])
+            print("\nInvalid chain : ", chain.get("failure"))
             continue
 
         chain["valid"] = True
@@ -673,11 +828,12 @@ def  findEmtpyArgs(chains) :
         print("\nResolved chain : " , chain)
 
 
-def chain_to_source(chain, module_name):
+def chain_to_source(chain, module_name=None):
     resolved_args = chain.get("resolved_args", [])
     fuzz_point = chain["fuzz_point"]
+    modules = sorted({Path(api[0]).stem for api in chain["apis"]})
     tree = ast.Module(
-        body=[ast.Import(names=[ast.alias(name=module_name)])],
+        body=[ast.Import(names=[ast.alias(name=m) for m in modules])],
         type_ignores=[],
     )
     argument_counter = 0
@@ -719,19 +875,20 @@ def chain_to_source(chain, module_name):
             )
             args[index] = ast.Name(id=variable_name, ctx=ast.Load())
 
-    def get_receiver(parent_class):
+    def get_receiver(parent_class, api_id=None):
         nonlocal receiver_counter
         if parent_class in receivers:
             return receivers[parent_class]
 
         variable_name = f"obj{receiver_counter}"
         receiver_counter += 1
+        mod = Path(api_id[0]).stem if api_id else module_name
         if parent_class in chain.get("object_pool", {}):
             value = ast.Constant(value=chain["object_pool"][parent_class])
         else:
             value = ast.Call(
                 func=ast.Attribute(
-                    value=ast.Name(id=module_name, ctx=ast.Load()),
+                    value=ast.Name(id=mod, ctx=ast.Load()),
                     attr=parent_class,
                     ctx=ast.Load(),
                 ),
@@ -758,7 +915,7 @@ def chain_to_source(chain, module_name):
         receiver_counter = 1
         receivers[first_api[1].rsplit(".", 1)[0]] = current_receiver
         first_func = ast.Attribute(
-            value=ast.Name(id=module_name, ctx=ast.Load()),
+            value=ast.Name(id=Path(first_api[0]).stem, ctx=ast.Load()),
             attr=first_api[1].rsplit(".", 1)[0],
             ctx=ast.Load(),
         )
@@ -767,7 +924,7 @@ def chain_to_source(chain, module_name):
         current_receiver = None
         result_counter = 1
         first_func = ast.Attribute(
-            value=ast.Name(id=module_name, ctx=ast.Load()),
+            value=ast.Name(id=Path(first_api[0]).stem, ctx=ast.Load()),
             attr=first_api[1],
             ctx=ast.Load(),
         )
@@ -816,7 +973,7 @@ def chain_to_source(chain, module_name):
         if case_type == 4 or target_parent:
             receiver = current_receiver
             if receiver is None or case_type != 4:
-                receiver = get_receiver(target_parent or link["parent_class"])
+                receiver = get_receiver(target_parent or link["parent_class"], target)
             target_func = ast.Attribute(
                 value=ast.Name(id=receiver, ctx=ast.Load()),
                 attr=target[1].rsplit(".", 1)[-1],
@@ -825,7 +982,7 @@ def chain_to_source(chain, module_name):
             current_receiver = receiver
         else:
             target_func = ast.Attribute(
-                value=ast.Name(id=module_name, ctx=ast.Load()),
+                value=ast.Name(id=Path(target[0]).stem, ctx=ast.Load()),
                 attr=target[1].rsplit(".", 1)[-1],
                 ctx=ast.Load(),
             )
@@ -886,10 +1043,23 @@ filePath = "./cpython/Lib/ipaddress.py"
 
 
 #print(code)
-apidesc =     phase1(code,filePath)
-with open('apisec.json','wb') as f  : 
-    f.write(pickle.dumps(apidesc))
-print(apidesc['imports']) 
+MODE = sys.argv[1] if len(sys.argv) > 1 else "all"
+
+if MODE in ("genspec", "all"):
+    apidesc = phase1_global()
+    with open("apisec.json", "wb") as f:
+        f.write(pickle.dumps(apidesc))
+    print("apisec written:", len(apidesc["functions"]), "functions")
+    if MODE == "genspec":
+        sys.exit(0)
+
+if MODE in ("build", "all"):
+    if not Path("apisec.json").exists():
+        sys.exit("apisec.json missing: run 'python3 shit.py genspec' first")
+    with open("apisec.json", "rb") as f:
+        apidesc = pickle.loads(f.read())
+
+print(apidesc['imports'])
 full_chains = buildChains(apidesc)
 args = findEmtpyArgs(full_chains) 
 write_harnesses(full_chains, Path(filePath).stem)
@@ -988,6 +1158,7 @@ for idx, chain in enumerate(full_chains):
     except Exception:
         continue
     best = None
+    targets = {Path(api[0]).name for api in chain["apis"]}
     for attempt in range(3):
         cand = src if attempt == 0 else reroll_args(src, attempt, idx)
         dropped = False
@@ -997,13 +1168,17 @@ for idx, chain in enumerate(full_chains):
 
             def trace(frame, event, arg):
                 if (event == "line" and
-                        Path(frame.f_code.co_filename).name == target_name):
+                        Path(frame.f_code.co_filename).name in targets):
                     lines_hit.add(frame.f_lineno)
                 return trace
 
             sys.settrace(trace)
+            old_argv = sys.argv
+            sys.argv = ["fuzz_input"]
             try:
                 exec(cand, {"fuzz_input": seed})
+            except SystemExit:
+                pass
             except Exception as e:
                 if is_library_error(e):
                     pass
@@ -1013,6 +1188,7 @@ for idx, chain in enumerate(full_chains):
                     expected_exceptions.add(type(e).__name__)
             finally:
                 sys.settrace(None)
+                sys.argv = old_argv
             covs.append(lines_hit)
             if dropped:
                 break
@@ -1038,7 +1214,7 @@ for idx, chain in enumerate(full_chains):
 Path("valid_harness.py").write_text("\n\n===\n\n".join(
     f"# Chain {i}\n{code}" for i, code in valid_chains))
 
-modules = sorted({line.split()[1].split(".")[0]
+modules = sorted({line.split()[1].split(".")[0].strip(",")
                   for _, code in valid_chains
                   for line in code.splitlines()
                   if line.startswith("import ")})
