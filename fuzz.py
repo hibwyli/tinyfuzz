@@ -30,6 +30,15 @@ def decode(t, data):
     return s
 
 
+IGNORE_NAMES = {'AddressValueError', 'AttributeError', 'AssertionError', 'NotImplementedError', 'TypeError', 'ValueError', 'OverflowError', 'NetmaskValueError', 'IndexError'}
+
+
+def ignored(e):
+    cls = type(e)
+    return (cls.__name__ in IGNORE_NAMES or
+            f"{cls.__module__}.{cls.__name__}" in IGNORE_NAMES)
+
+
 MODULE_NAMES = ['ipaddress']
 
 def chain_0(data):
@@ -37,49 +46,55 @@ def chain_0(data):
     try:
         import ipaddress
         result0 = ipaddress.ip_address(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_3(data):
     fuzz_input = decode('str', data)
     try:
         import ipaddress
         result0 = ipaddress.ip_network(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_6(data):
     fuzz_input = decode('str', data)
     try:
         import ipaddress
         result0 = ipaddress.ip_interface(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_8(data):
     fuzz_input = decode('int', data)
     try:
         import ipaddress
         result0 = ipaddress.v4_int_to_packed(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_9(data):
     fuzz_input = decode('int', data)
     try:
         import ipaddress
         result0 = ipaddress.v6_int_to_packed(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_12(data):
     fuzz_input = decode('int', data)
     try:
         import ipaddress
-        arg0 = 32
+        arg0 = 627
         result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_34(data):
     fuzz_input = decode('int', data)
@@ -88,26 +103,29 @@ def chain_34(data):
         arg0 = 1
         obj0 = ipaddress.IPv6Address(arg0)
         result0 = obj0.__eq__(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
-def chain_39(data):
-    fuzz_input = decode('str', data)
+def chain_40(data):
+    fuzz_input = decode('int', data)
     try:
         import ipaddress
-        arg0 = 2
+        arg0 = '::1%scope'
         obj0 = ipaddress.IPv6Interface(arg0)
         result0 = obj0.__eq__(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_41(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv6Network(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_46(data):
     fuzz_input = decode('str', data)
@@ -115,8 +133,9 @@ def chain_46(data):
         import ipaddress
         result0 = ipaddress.ip_address(fuzz_input)
         result1 = ipaddress.get_mixed_type_key(result0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_49(data):
     fuzz_input = decode('str', data)
@@ -125,8 +144,9 @@ def chain_49(data):
         result0 = ipaddress.ip_address(fuzz_input)
         obj0 = ipaddress._BaseNetwork()
         result1 = obj0.__lt__(result0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_50(data):
     fuzz_input = decode('str', data)
@@ -135,36 +155,40 @@ def chain_50(data):
         result0 = ipaddress.ip_address(fuzz_input)
         obj0 = ipaddress._BaseNetwork()
         result1 = obj0.__eq__(result0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_142(data):
     fuzz_input = decode('str', data)
     try:
         import ipaddress
         result0 = ipaddress.ip_network(fuzz_input)
-        result1 = ipaddress._split_optional_netmask(result0)
-    except IGNORE:
-        pass
-
-def chain_143(data):
-    fuzz_input = decode('str', data)
-    try:
-        import ipaddress
-        result0 = ipaddress.ip_network(fuzz_input)
         result1 = ipaddress.get_mixed_type_key(result0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
-def chain_146(data):
+def chain_144(data):
     fuzz_input = decode('str', data)
     try:
         import ipaddress
         result0 = ipaddress.ip_network(fuzz_input)
         obj0 = ipaddress._BaseAddress()
         result1 = obj0.__lt__(result0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
+
+def chain_157(data):
+    fuzz_input = decode('str', data)
+    try:
+        import ipaddress
+        result0 = ipaddress.ip_network(fuzz_input)
+        result1 = ipaddress._split_optional_netmask(result0)
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_188(data):
     fuzz_input = decode('str', data)
@@ -172,40 +196,31 @@ def chain_188(data):
         import ipaddress
         result0 = ipaddress.ip_network(fuzz_input)
         result1 = ipaddress.get_mixed_type_key(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
-def chain_278(data):
-    fuzz_input = decode('bool', data)
-    try:
-        import ipaddress
-        arg0 = '2001:658:22a:cafe:200::1/64'
-        result0 = ipaddress.ip_network(arg0, fuzz_input)
-        obj0 = ipaddress._BaseAddress()
-        result1 = obj0.__lt__(result0)
-    except IGNORE:
-        pass
-
-def chain_321(data):
+def chain_323(data):
     fuzz_input = decode('bool', data)
     try:
         import ipaddress
         arg0 = '1.1.1.1/16'
         result0 = ipaddress.ip_network(arg0, fuzz_input)
-        arg1 = 568
-        obj0 = ipaddress._IPAddressBase()
-        result1 = obj0._split_addr_prefix(arg0, arg1)
-    except IGNORE:
-        pass
+        obj0 = ipaddress._BaseAddress()
+        result1 = obj0.__lt__(arg0)
+    except Exception as e:
+        if not ignored(e):
+            raise
 
-def chain_351(data):
+def chain_340(data):
     fuzz_input = decode('str', data)
     try:
         import ipaddress
         result0 = ipaddress.ip_interface(fuzz_input)
         result1 = ipaddress._split_optional_netmask(result0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_434(data):
     fuzz_input = decode('int', data)
@@ -213,8 +228,9 @@ def chain_434(data):
         import ipaddress
         result0 = ipaddress.v4_int_to_packed(fuzz_input)
         result1 = ipaddress.ip_address(result0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_453(data):
     fuzz_input = decode('int', data)
@@ -222,207 +238,205 @@ def chain_453(data):
         import ipaddress
         result0 = ipaddress.v6_int_to_packed(fuzz_input)
         result1 = ipaddress.ip_address(result0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_566(data):
     fuzz_input = decode('int', data)
     try:
         import ipaddress
-        arg0 = 32
+        arg0 = -489
         result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
         obj0 = ipaddress._IPAddressBase()
         result1 = obj0._report_invalid_netmask(result0)
-    except IGNORE:
-        pass
-
-def chain_626(data):
-    fuzz_input = decode('int', data)
-    try:
-        import ipaddress
-        arg0 = -929
-        result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
-        obj0 = ipaddress._BaseV4()
-        result1 = obj0._make_netmask(result0)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_684(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
         result0 = obj0.packed()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_685(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
         result0 = obj0.is_reserved()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_686(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
         result0 = obj0.is_private()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_687(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
         result0 = obj0.is_global()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_688(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
         result0 = obj0.is_multicast()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_689(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
         result0 = obj0.is_unspecified()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_690(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
         result0 = obj0.is_loopback()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_691(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Address(fuzz_input)
         result0 = obj0.is_link_local()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_775(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
         result0 = obj0.__eq__(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_776(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
         result0 = obj0.__lt__(fuzz_input)
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_781(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
         result0 = obj0.hostmask()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_785(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
         result0 = obj0.__hash__()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_786(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
         result0 = obj0.ip()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_787(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
         result0 = obj0.with_prefixlen()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_788(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
         result0 = obj0.with_netmask()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_789(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Interface(fuzz_input)
         result0 = obj0.with_hostmask()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
-def chain_903(data):
+def chain_901(data):
     fuzz_input = decode('str', data)
     try:
         import ipaddress
         arg0 = 1
         obj0 = ipaddress.IPv4Interface(arg0)
         result0 = obj0.__eq__(fuzz_input)
-        result1 = obj0.__hash__()
-    except IGNORE:
-        pass
-
-def chain_929(data):
-    fuzz_input = decode('int', data)
-    try:
-        import ipaddress
-        arg0 = '10.1.1.0/26'
-        obj0 = ipaddress.IPv4Interface(arg0)
-        result0 = obj0.__eq__(fuzz_input)
-        result1 = obj0.__lt__(fuzz_input)
-    except IGNORE:
-        pass
+        result1 = obj0.__str__()
+    except Exception as e:
+        if not ignored(e):
+            raise
 
 def chain_975(data):
-    fuzz_input = decode('bytes', data)
+    fuzz_input = decode('float', data)
     try:
         import ipaddress
         obj0 = ipaddress.IPv4Network(fuzz_input)
         result0 = obj0.is_global()
-    except IGNORE:
-        pass
+    except Exception as e:
+        if not ignored(e):
+            raise
 
-CHAINS = {0: chain_0, 3: chain_3, 6: chain_6, 8: chain_8, 9: chain_9, 12: chain_12, 34: chain_34, 39: chain_39, 41: chain_41, 46: chain_46, 49: chain_49, 50: chain_50, 142: chain_142, 143: chain_143, 146: chain_146, 188: chain_188, 278: chain_278, 321: chain_321, 351: chain_351, 434: chain_434, 453: chain_453, 566: chain_566, 626: chain_626, 684: chain_684, 685: chain_685, 686: chain_686, 687: chain_687, 688: chain_688, 689: chain_689, 690: chain_690, 691: chain_691, 775: chain_775, 776: chain_776, 781: chain_781, 785: chain_785, 786: chain_786, 787: chain_787, 788: chain_788, 789: chain_789, 903: chain_903, 929: chain_929, 975: chain_975}
+CHAINS = {0: chain_0, 3: chain_3, 6: chain_6, 8: chain_8, 9: chain_9, 12: chain_12, 34: chain_34, 40: chain_40, 41: chain_41, 46: chain_46, 49: chain_49, 50: chain_50, 142: chain_142, 144: chain_144, 157: chain_157, 188: chain_188, 323: chain_323, 340: chain_340, 434: chain_434, 453: chain_453, 566: chain_566, 684: chain_684, 685: chain_685, 686: chain_686, 687: chain_687, 688: chain_688, 689: chain_689, 690: chain_690, 691: chain_691, 775: chain_775, 776: chain_776, 781: chain_781, 785: chain_785, 786: chain_786, 787: chain_787, 788: chain_788, 789: chain_789, 901: chain_901, 975: chain_975}
 
 if any(a.startswith("--chain=") for a in sys.argv):
     sys.path.insert(0, str(Path("cpython/Lib").resolve()))

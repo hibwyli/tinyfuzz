@@ -30,7 +30,7 @@ result0 = ipaddress.ip_network(fuzz_input)
 
 # Chain 5
 import ipaddress
-arg0 = '10.1.1.0/24'
+arg0 = 'camelot'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 
 ===
@@ -73,14 +73,14 @@ result0 = ipaddress._split_optional_netmask(fuzz_input)
 
 # Chain 12
 import ipaddress
-arg0 = 32
+arg0 = 627
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 
 ===
 
 # Chain 13
 import ipaddress
-arg0 = -373
+arg0 = 406
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 
 ===
@@ -135,7 +135,7 @@ obj0 = ipaddress.IPv4Interface(fuzz_input)
 
 # Chain 22
 import ipaddress
-arg0 = 'camelot'
+arg0 = IPv6Interface('::5/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 
@@ -175,7 +175,7 @@ obj0 = ipaddress.IPv4Network(fuzz_input)
 
 # Chain 28
 import ipaddress
-arg0 = '10.1.1.0/24'
+arg0 = IPv4Network('0.0.0.2/32')
 obj0 = ipaddress.IPv4Network(arg0, fuzz_input)
 
 ===
@@ -206,7 +206,7 @@ obj0 = ipaddress.IPv6Address(fuzz_input)
 
 # Chain 33
 import ipaddress
-arg0 = IPv6Address('::3')
+arg0 = IPv6Address('::')
 obj0 = ipaddress.IPv6Address(arg0)
 result0 = obj0.__eq__(fuzz_input)
 
@@ -246,7 +246,7 @@ obj0 = ipaddress.IPv6Interface(fuzz_input)
 
 # Chain 39
 import ipaddress
-arg0 = 2
+arg0 = 'google.com'
 obj0 = ipaddress.IPv6Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 
@@ -254,7 +254,7 @@ result0 = obj0.__eq__(fuzz_input)
 
 # Chain 40
 import ipaddress
-arg0 = IPv6Interface('::3/128')
+arg0 = 'google.com'
 obj0 = ipaddress.IPv6Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 
@@ -286,7 +286,7 @@ obj0 = ipaddress.IPv6Network(fuzz_input)
 
 # Chain 45
 import ipaddress
-arg0 = (-332.4693527144136,)
+arg0 = b'\x89\xb3\xe8{\xae\x06\x0f*\xd8\xe7dbV\xaef?\xeevm\xeb'
 obj0 = ipaddress.IPv6Network(arg0, fuzz_input)
 
 ===
@@ -405,43 +405,27 @@ result1 = obj0.__init__(result0)
 # Chain 60
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.subnets(result0)
+arg0 = IPv4Address('1.1.1.4')
+result1 = ipaddress.summarize_address_range(result0, arg0)
 
 ===
 
 # Chain 61
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.supernet(result0)
+arg0 = IPv4Address('0.0.0.3')
+result1 = ipaddress.summarize_address_range(arg0, result0)
 
 ===
 
 # Chain 62
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-arg0 = IPv4Address('1.1.1.3')
-result1 = ipaddress.summarize_address_range(result0, arg0)
-
-===
-
-# Chain 63
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-arg0 = IPv4Network('0.0.0.5/32')
-result1 = ipaddress.summarize_address_range(arg0, result0)
-
-===
-
-# Chain 64
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
 result1 = ipaddress.get_mixed_type_key(result0)
 
 ===
 
-# Chain 65
+# Chain 63
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseAddress()
@@ -449,11 +433,27 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 66
+# Chain 64
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 65
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 66
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
 
 ===
 
@@ -461,7 +461,7 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
+result1 = obj0.__contains__(result0)
 
 ===
 
@@ -469,27 +469,11 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 69
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
-
-===
-
-# Chain 70
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
 result1 = obj0.address_exclude(result0)
 
 ===
 
-# Chain 71
+# Chain 69
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress.IPv4Address()
@@ -497,10 +481,26 @@ result1 = obj0.__init__(result0)
 
 ===
 
-# Chain 72
+# Chain 70
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 71
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 72
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress.IPv6Address()
 result1 = obj0.__eq__(result0)
 
 ===
@@ -508,40 +508,40 @@ result1 = obj0.__eq__(result0)
 # Chain 73
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
-result1 = obj0.__lt__(result0)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__eq__(result0)
 
 ===
 
 # Chain 74
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Address()
-result1 = obj0.__eq__(result0)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__lt__(result0)
 
 ===
 
 # Chain 75
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__eq__(result0)
+obj0 = ipaddress.IPv6Address()
+result1 = obj0.__init__(result0)
 
 ===
 
 # Chain 76
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__lt__(result0)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.subnets(result0)
 
 ===
 
 # Chain 77
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Address()
-result1 = obj0.__init__(result0)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.supernet(result0)
 
 ===
 
@@ -659,43 +659,27 @@ result1 = obj0.__init__(result0)
 # Chain 92
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.subnets(result0)
+arg0 = IPv4Address('0.0.0.3')
+result1 = ipaddress.summarize_address_range(result0, arg0)
 
 ===
 
 # Chain 93
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.supernet(result0)
+arg0 = IPv4Address('0.0.0.0')
+result1 = ipaddress.summarize_address_range(arg0, result0)
 
 ===
 
 # Chain 94
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-arg0 = IPv4Network('0.0.0.0/32')
-result1 = ipaddress.summarize_address_range(result0, arg0)
-
-===
-
-# Chain 95
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-arg0 = IPv4Address('1.1.1.1')
-result1 = ipaddress.summarize_address_range(arg0, result0)
-
-===
-
-# Chain 96
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
 result1 = ipaddress.get_mixed_type_key(result0)
 
 ===
 
-# Chain 97
+# Chain 95
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseAddress()
@@ -703,11 +687,27 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 98
+# Chain 96
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 97
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 98
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
 
 ===
 
@@ -715,7 +715,7 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
+result1 = obj0.__contains__(result0)
 
 ===
 
@@ -723,27 +723,11 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 101
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
-
-===
-
-# Chain 102
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
 result1 = obj0.address_exclude(result0)
 
 ===
 
-# Chain 103
+# Chain 101
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress.IPv4Address()
@@ -751,10 +735,26 @@ result1 = obj0.__init__(result0)
 
 ===
 
-# Chain 104
+# Chain 102
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 103
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 104
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress.IPv6Address()
 result1 = obj0.__eq__(result0)
 
 ===
@@ -762,40 +762,40 @@ result1 = obj0.__eq__(result0)
 # Chain 105
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
-result1 = obj0.__lt__(result0)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__eq__(result0)
 
 ===
 
 # Chain 106
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Address()
-result1 = obj0.__eq__(result0)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__lt__(result0)
 
 ===
 
 # Chain 107
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__eq__(result0)
+obj0 = ipaddress.IPv6Address()
+result1 = obj0.__init__(result0)
 
 ===
 
 # Chain 108
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__lt__(result0)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.subnets(result0)
 
 ===
 
 # Chain 109
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Address()
-result1 = obj0.__init__(result0)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.supernet(result0)
 
 ===
 
@@ -913,43 +913,27 @@ result1 = obj0.__init__(result0)
 # Chain 124
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.subnets(result0)
+arg0 = IPv4Address('0.0.0.3')
+result1 = ipaddress.summarize_address_range(result0, arg0)
 
 ===
 
 # Chain 125
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.supernet(result0)
+arg0 = IPv4Address('0.0.0.5')
+result1 = ipaddress.summarize_address_range(arg0, result0)
 
 ===
 
 # Chain 126
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-arg0 = IPv4Network('0.0.0.3/32')
-result1 = ipaddress.summarize_address_range(result0, arg0)
-
-===
-
-# Chain 127
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-arg0 = IPv4Network('0.0.0.2/32')
-result1 = ipaddress.summarize_address_range(arg0, result0)
-
-===
-
-# Chain 128
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
 result1 = ipaddress.get_mixed_type_key(result0)
 
 ===
 
-# Chain 129
+# Chain 127
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseAddress()
@@ -957,11 +941,27 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 130
+# Chain 128
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 129
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 130
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
 
 ===
 
@@ -969,7 +969,7 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
+result1 = obj0.__contains__(result0)
 
 ===
 
@@ -977,27 +977,11 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 133
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
-
-===
-
-# Chain 134
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
 result1 = obj0.address_exclude(result0)
 
 ===
 
-# Chain 135
+# Chain 133
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress.IPv4Address()
@@ -1005,10 +989,26 @@ result1 = obj0.__init__(result0)
 
 ===
 
-# Chain 136
+# Chain 134
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 135
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 136
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress.IPv6Address()
 result1 = obj0.__eq__(result0)
 
 ===
@@ -1016,36 +1016,20 @@ result1 = obj0.__eq__(result0)
 # Chain 137
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
-result1 = obj0.__lt__(result0)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__eq__(result0)
 
 ===
 
 # Chain 138
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Address()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 139
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 140
-import ipaddress
-result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 141
+# Chain 139
 import ipaddress
 result0 = ipaddress.ip_address(fuzz_input)
 obj0 = ipaddress.IPv6Address()
@@ -1053,29 +1037,30 @@ result1 = obj0.__init__(result0)
 
 ===
 
-# Chain 142
+# Chain 140
 import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-result1 = ipaddress._split_optional_netmask(result0)
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.subnets(result0)
 
 ===
 
-# Chain 143
+# Chain 141
+import ipaddress
+result0 = ipaddress.ip_address(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.supernet(result0)
+
+===
+
+# Chain 142
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 result1 = ipaddress.get_mixed_type_key(result0)
 
 ===
 
-# Chain 144
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._IPAddressBase()
-result1 = obj0._split_addr_prefix(result0)
-
-===
-
-# Chain 145
+# Chain 143
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseAddress()
@@ -1083,11 +1068,27 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 146
+# Chain 144
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 145
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 146
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
 
 ===
 
@@ -1095,7 +1096,7 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
+result1 = obj0.__contains__(result0)
 
 ===
 
@@ -1103,7 +1104,7 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
+result1 = obj0.address_exclude(result0)
 
 ===
 
@@ -1111,7 +1112,7 @@ result1 = obj0.__eq__(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
+result1 = obj0.compare_networks(result0)
 
 ===
 
@@ -1119,7 +1120,7 @@ result1 = obj0.__contains__(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.overlaps(result0)
+result1 = obj0.subnet_of(result0)
 
 ===
 
@@ -1127,38 +1128,38 @@ result1 = obj0.overlaps(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.address_exclude(result0)
+result1 = obj0.supernet_of(result0)
 
 ===
 
 # Chain 152
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.compare_networks(result0)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__eq__(result0)
 
 ===
 
 # Chain 153
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.subnet_of(result0)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__lt__(result0)
 
 ===
 
 # Chain 154
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.supernet_of(result0)
+obj0 = ipaddress.IPv6Address()
+result1 = obj0.__eq__(result0)
 
 ===
 
 # Chain 155
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
+obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__eq__(result0)
 
 ===
@@ -1166,7 +1167,7 @@ result1 = obj0.__eq__(result0)
 # Chain 156
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
+obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__lt__(result0)
 
 ===
@@ -1174,107 +1175,19 @@ result1 = obj0.__lt__(result0)
 # Chain 157
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv6Address()
-result1 = obj0.__eq__(result0)
+result1 = ipaddress._split_optional_netmask(result0)
 
 ===
 
 # Chain 158
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__eq__(result0)
+obj0 = ipaddress._IPAddressBase()
+result1 = obj0._split_addr_prefix(result0)
 
 ===
 
 # Chain 159
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 160
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-result1 = ipaddress._split_optional_netmask(result0)
-
-===
-
-# Chain 161
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Address('1.1.1.1')
-result1 = ipaddress.summarize_address_range(result0, arg0)
-
-===
-
-# Chain 162
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.4/32')
-result1 = ipaddress.summarize_address_range(arg0, result0)
-
-===
-
-# Chain 163
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-result1 = ipaddress.get_mixed_type_key(result0)
-
-===
-
-# Chain 164
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-arg0 = 2
-obj0 = ipaddress._IPAddressBase()
-result1 = obj0._split_addr_prefix(result0, arg0)
-
-===
-
-# Chain 165
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 166
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 167
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 168
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 169
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
-
-===
-
-# Chain 170
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1282,7 +1195,54 @@ result1 = obj0.overlaps(result0)
 
 ===
 
-# Chain 171
+# Chain 160
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+result1 = ipaddress.get_mixed_type_key(result0)
+
+===
+
+# Chain 161
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 162
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 163
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 164
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 165
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__contains__(result0)
+
+===
+
+# Chain 166
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1290,7 +1250,7 @@ result1 = obj0.address_exclude(result0)
 
 ===
 
-# Chain 172
+# Chain 167
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1298,25 +1258,25 @@ result1 = obj0.compare_networks(result0)
 
 ===
 
-# Chain 173
+# Chain 168
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.1/32')
+arg0 = IPv4Network('10.1.1.0/24')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(result0, arg0)
 
 ===
 
-# Chain 174
+# Chain 169
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('10.1.1.5/32')
+arg0 = IPv6Network('::4/128')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(arg0, result0)
 
 ===
 
-# Chain 175
+# Chain 170
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1324,7 +1284,7 @@ result1 = obj0.subnet_of(result0)
 
 ===
 
-# Chain 176
+# Chain 171
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1332,7 +1292,7 @@ result1 = obj0.supernet_of(result0)
 
 ===
 
-# Chain 177
+# Chain 172
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -1340,7 +1300,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 178
+# Chain 173
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -1348,15 +1308,7 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 179
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv4Network()
-result1 = obj0.__init__(result0)
-
-===
-
-# Chain 180
+# Chain 174
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv6Address()
@@ -1364,7 +1316,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 181
+# Chain 175
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
@@ -1372,11 +1324,59 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 182
+# Chain 176
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 177
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+result1 = ipaddress._split_optional_netmask(result0)
+
+===
+
+# Chain 178
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+arg0 = IPv4Address('0.0.0.4')
+result1 = ipaddress.summarize_address_range(result0, arg0)
+
+===
+
+# Chain 179
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+arg0 = IPv4Address('1.1.1.0')
+result1 = ipaddress.summarize_address_range(arg0, result0)
+
+===
+
+# Chain 180
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+arg0 = IPv6Interface('::/128')
+obj0 = ipaddress._IPAddressBase()
+result1 = obj0._split_addr_prefix(result0, arg0)
+
+===
+
+# Chain 181
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.overlaps(result0)
+
+===
+
+# Chain 182
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress.IPv4Network()
+result1 = obj0.__init__(result0)
 
 ===
 
@@ -1406,7 +1406,7 @@ result1 = ipaddress._split_optional_netmask(fuzz_input)
 # Chain 186
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.3/32')
+arg0 = IPv4Address('0.0.0.0')
 result1 = ipaddress.summarize_address_range(fuzz_input, arg0)
 
 ===
@@ -1414,7 +1414,7 @@ result1 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 187
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Address('1.1.1.1')
+arg0 = IPv4Address('0.0.0.3')
 result1 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -1429,7 +1429,7 @@ result1 = ipaddress.get_mixed_type_key(fuzz_input)
 # Chain 189
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = '::1%scope'
+arg0 = 1
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(fuzz_input, arg0)
 
@@ -1502,7 +1502,7 @@ result1 = obj0.compare_networks(fuzz_input)
 # Chain 198
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('10.1.1.0/25')
+arg0 = IPv4Network('10.1.1.0/27')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(fuzz_input, arg0)
 
@@ -1511,7 +1511,7 @@ result1 = obj0._is_subnet_of(fuzz_input, arg0)
 # Chain 199
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.1/32')
+arg0 = IPv6Network('::5/128')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(arg0, fuzz_input)
 
@@ -1584,26 +1584,11 @@ result1 = obj0.__lt__(fuzz_input)
 # Chain 208
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-result1 = ipaddress._split_optional_netmask(result0)
-
-===
-
-# Chain 209
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
 result1 = ipaddress.get_mixed_type_key(result0)
 
 ===
 
-# Chain 210
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._IPAddressBase()
-result1 = obj0._split_addr_prefix(result0)
-
-===
-
-# Chain 211
+# Chain 209
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseAddress()
@@ -1611,11 +1596,27 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 212
+# Chain 210
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 211
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 212
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
 
 ===
 
@@ -1623,7 +1624,7 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
+result1 = obj0.__contains__(result0)
 
 ===
 
@@ -1631,7 +1632,7 @@ result1 = obj0.__lt__(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
+result1 = obj0.address_exclude(result0)
 
 ===
 
@@ -1639,7 +1640,7 @@ result1 = obj0.__eq__(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
+result1 = obj0.compare_networks(result0)
 
 ===
 
@@ -1647,7 +1648,7 @@ result1 = obj0.__contains__(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.overlaps(result0)
+result1 = obj0.subnet_of(result0)
 
 ===
 
@@ -1655,38 +1656,38 @@ result1 = obj0.overlaps(result0)
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
-result1 = obj0.address_exclude(result0)
+result1 = obj0.supernet_of(result0)
 
 ===
 
 # Chain 218
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.compare_networks(result0)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__eq__(result0)
 
 ===
 
 # Chain 219
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.subnet_of(result0)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__lt__(result0)
 
 ===
 
 # Chain 220
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.supernet_of(result0)
+obj0 = ipaddress.IPv6Address()
+result1 = obj0.__eq__(result0)
 
 ===
 
 # Chain 221
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
+obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__eq__(result0)
 
 ===
@@ -1694,7 +1695,7 @@ result1 = obj0.__eq__(result0)
 # Chain 222
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
+obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__lt__(result0)
 
 ===
@@ -1702,107 +1703,19 @@ result1 = obj0.__lt__(result0)
 # Chain 223
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv6Address()
-result1 = obj0.__eq__(result0)
+result1 = ipaddress._split_optional_netmask(result0)
 
 ===
 
 # Chain 224
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__eq__(result0)
+obj0 = ipaddress._IPAddressBase()
+result1 = obj0._split_addr_prefix(result0)
 
 ===
 
 # Chain 225
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 226
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-result1 = ipaddress._split_optional_netmask(result0)
-
-===
-
-# Chain 227
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Address('1.1.1.3')
-result1 = ipaddress.summarize_address_range(result0, arg0)
-
-===
-
-# Chain 228
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.2/32')
-result1 = ipaddress.summarize_address_range(arg0, result0)
-
-===
-
-# Chain 229
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-result1 = ipaddress.get_mixed_type_key(result0)
-
-===
-
-# Chain 230
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.2/32')
-obj0 = ipaddress._IPAddressBase()
-result1 = obj0._split_addr_prefix(result0, arg0)
-
-===
-
-# Chain 231
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 232
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 233
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 234
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 235
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
-
-===
-
-# Chain 236
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1810,7 +1723,54 @@ result1 = obj0.overlaps(result0)
 
 ===
 
-# Chain 237
+# Chain 226
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+result1 = ipaddress.get_mixed_type_key(result0)
+
+===
+
+# Chain 227
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 228
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 229
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 230
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 231
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__contains__(result0)
+
+===
+
+# Chain 232
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1818,7 +1778,7 @@ result1 = obj0.address_exclude(result0)
 
 ===
 
-# Chain 238
+# Chain 233
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1826,25 +1786,25 @@ result1 = obj0.compare_networks(result0)
 
 ===
 
-# Chain 239
+# Chain 234
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('10.1.1.0/24')
+arg0 = IPv4Network('10.1.1.0/25')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(result0, arg0)
 
 ===
 
-# Chain 240
+# Chain 235
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.4/32')
+arg0 = IPv4Network('10.1.1.5/32')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(arg0, result0)
 
 ===
 
-# Chain 241
+# Chain 236
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1852,7 +1812,7 @@ result1 = obj0.subnet_of(result0)
 
 ===
 
-# Chain 242
+# Chain 237
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -1860,7 +1820,7 @@ result1 = obj0.supernet_of(result0)
 
 ===
 
-# Chain 243
+# Chain 238
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -1868,7 +1828,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 244
+# Chain 239
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -1876,15 +1836,7 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 245
-import ipaddress
-result0 = ipaddress.ip_network(fuzz_input)
-obj0 = ipaddress.IPv4Network()
-result1 = obj0.__init__(result0)
-
-===
-
-# Chain 246
+# Chain 240
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv6Address()
@@ -1892,7 +1844,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 247
+# Chain 241
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
@@ -1900,11 +1852,59 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 248
+# Chain 242
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 243
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+result1 = ipaddress._split_optional_netmask(result0)
+
+===
+
+# Chain 244
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+arg0 = IPv4Address('1.1.1.1')
+result1 = ipaddress.summarize_address_range(result0, arg0)
+
+===
+
+# Chain 245
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+arg0 = IPv4Address('0.0.0.3')
+result1 = ipaddress.summarize_address_range(arg0, result0)
+
+===
+
+# Chain 246
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+arg0 = 1
+obj0 = ipaddress._IPAddressBase()
+result1 = obj0._split_addr_prefix(result0, arg0)
+
+===
+
+# Chain 247
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.overlaps(result0)
+
+===
+
+# Chain 248
+import ipaddress
+result0 = ipaddress.ip_network(fuzz_input)
+obj0 = ipaddress.IPv4Network()
+result1 = obj0.__init__(result0)
 
 ===
 
@@ -1934,7 +1934,7 @@ result1 = ipaddress._split_optional_netmask(fuzz_input)
 # Chain 252
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Address('1.1.1.1')
+arg0 = IPv4Address('1.1.1.4')
 result1 = ipaddress.summarize_address_range(fuzz_input, arg0)
 
 ===
@@ -1942,7 +1942,7 @@ result1 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 253
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = IPv4Address('1.1.1.0')
 result1 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -1957,7 +1957,7 @@ result1 = ipaddress.get_mixed_type_key(fuzz_input)
 # Chain 255
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = 1
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(fuzz_input, arg0)
 
@@ -2030,7 +2030,7 @@ result1 = obj0.compare_networks(fuzz_input)
 # Chain 264
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = IPv6Network('::2/128')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(fuzz_input, arg0)
 
@@ -2039,7 +2039,7 @@ result1 = obj0._is_subnet_of(fuzz_input, arg0)
 # Chain 265
 import ipaddress
 result0 = ipaddress.ip_network(fuzz_input)
-arg0 = IPv4Network('10.1.1.0/24')
+arg0 = IPv4Network('10.1.1.5/32')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(arg0, fuzz_input)
 
@@ -2111,143 +2111,143 @@ result1 = obj0.__lt__(fuzz_input)
 
 # Chain 274
 import ipaddress
-arg0 = IPv4Network('0.0.0.5/32')
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-result1 = ipaddress._split_optional_netmask(result0)
-
-===
-
-# Chain 275
-import ipaddress
-arg0 = IPv4Network('0.0.0.5/32')
+arg0 = '2001:db8::0/32'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 result1 = ipaddress.get_mixed_type_key(result0)
 
 ===
 
+# Chain 275
+import ipaddress
+arg0 = '2001:db8::0/32'
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__eq__(result0)
+
+===
+
 # Chain 276
 import ipaddress
-arg0 = '::1%scope'
+arg0 = IPv4Network('0.0.0.3/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._IPAddressBase()
-result1 = obj0._split_addr_prefix(result0)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__lt__(result0)
 
 ===
 
 # Chain 277
 import ipaddress
-arg0 = '10.1.1.0/24'
+arg0 = IPv4Network('0.0.0.5/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__eq__(result0)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
 
 ===
 
 # Chain 278
 import ipaddress
-arg0 = '10.2.1.0/24'
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 279
-import ipaddress
-arg0 = '1.1.1.1'
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 280
-import ipaddress
-arg0 = '10.1.1.0/24'
+arg0 = IPv4Network('0.0.0.1/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 281
+# Chain 279
 import ipaddress
-arg0 = '::1'
+arg0 = IPv4Network('0.0.0.1/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.__contains__(result0)
 
 ===
 
-# Chain 282
+# Chain 280
 import ipaddress
-arg0 = IPv4Network('0.0.0.0/32')
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.overlaps(result0)
-
-===
-
-# Chain 283
-import ipaddress
-arg0 = IPv4Network('0.0.0.5/32')
+arg0 = IPv4Network('0.0.0.4/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.address_exclude(result0)
 
 ===
 
-# Chain 284
+# Chain 281
 import ipaddress
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = '10.1.1.0/26'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.compare_networks(result0)
 
 ===
 
-# Chain 285
+# Chain 282
 import ipaddress
-arg0 = '10.2.1.0/24'
+arg0 = '::1%scope'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.subnet_of(result0)
 
 ===
 
-# Chain 286
+# Chain 283
 import ipaddress
-arg0 = '::1%scope'
+arg0 = IPv4Network('0.0.0.3/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.supernet_of(result0)
 
 ===
 
-# Chain 287
+# Chain 284
 import ipaddress
-arg0 = IPv4Network('0.0.0.5/32')
+arg0 = '10.1.1.0/24'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 288
+# Chain 285
 import ipaddress
-arg0 = IPv4Network('0.0.0.3/32')
+arg0 = IPv4Network('0.0.0.2/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 289
+# Chain 286
 import ipaddress
-arg0 = IPv4Network('0.0.0.4/32')
+arg0 = '10.1.1.0/24'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Address()
 result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 287
+import ipaddress
+arg0 = IPv4Network('0.0.0.4/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 288
+import ipaddress
+arg0 = IPv4Network('0.0.0.0/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 289
+import ipaddress
+arg0 = IPv4Network('0.0.0.3/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+result1 = ipaddress._split_optional_netmask(result0)
 
 ===
 
@@ -2255,139 +2255,94 @@ result1 = obj0.__eq__(result0)
 import ipaddress
 arg0 = '::1'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__eq__(result0)
+obj0 = ipaddress._IPAddressBase()
+result1 = obj0._split_addr_prefix(result0)
 
 ===
 
 # Chain 291
 import ipaddress
-arg0 = '10.1.1.0/24'
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 292
-import ipaddress
-arg0 = IPv4Network('0.0.0.1/32')
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-result1 = ipaddress._split_optional_netmask(result0)
-
-===
-
-# Chain 293
-import ipaddress
-arg0 = IPv4Network('0.0.0.3/32')
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-arg1 = IPv4Address('1.1.1.3')
-result1 = ipaddress.summarize_address_range(result0, arg1)
-
-===
-
-# Chain 294
-import ipaddress
 arg0 = '::1'
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-arg1 = IPv4Address('1.1.1.0')
-result1 = ipaddress.summarize_address_range(arg1, result0)
-
-===
-
-# Chain 295
-import ipaddress
-arg0 = IPv4Network('0.0.0.5/32')
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-result1 = ipaddress.get_mixed_type_key(result0)
-
-===
-
-# Chain 296
-import ipaddress
-arg0 = IPv4Network('0.0.0.4/32')
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-arg1 = IPv4Network('0.0.0.4/32')
-obj0 = ipaddress._IPAddressBase()
-result1 = obj0._split_addr_prefix(result0, arg1)
-
-===
-
-# Chain 297
-import ipaddress
-arg0 = IPv4Network('0.0.0.4/32')
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 298
-import ipaddress
-arg0 = IPv4Network('0.0.0.3/32')
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 299
-import ipaddress
-arg0 = '10.1.1.0/24'
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 300
-import ipaddress
-arg0 = '::1'
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 301
-import ipaddress
-arg0 = '10.1.1.0/26'
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
-
-===
-
-# Chain 302
-import ipaddress
-arg0 = IPv4Network('0.0.0.3/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.overlaps(result0)
 
 ===
 
-# Chain 303
+# Chain 292
 import ipaddress
-arg0 = IPv4Network('0.0.0.5/32')
+arg0 = IPv4Network('0.0.0.0/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+result1 = ipaddress.get_mixed_type_key(result0)
+
+===
+
+# Chain 293
+import ipaddress
+arg0 = IPv4Network('0.0.0.4/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 294
+import ipaddress
+arg0 = IPv4Network('0.0.0.1/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 295
+import ipaddress
+arg0 = '::1'
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 296
+import ipaddress
+arg0 = '::1%scope'
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 297
+import ipaddress
+arg0 = IPv4Network('0.0.0.1/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__contains__(result0)
+
+===
+
+# Chain 298
+import ipaddress
+arg0 = IPv4Network('0.0.0.4/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.address_exclude(result0)
 
 ===
 
-# Chain 304
+# Chain 299
 import ipaddress
-arg0 = '10.2.1.0/24'
+arg0 = IPv4Network('0.0.0.1/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.compare_networks(result0)
 
 ===
 
-# Chain 305
+# Chain 300
 import ipaddress
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = IPv4Network('0.0.0.1/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 arg1 = IPv4Network('10.1.1.0/24')
 obj0 = ipaddress._BaseNetwork()
@@ -2395,35 +2350,35 @@ result1 = obj0._is_subnet_of(result0, arg1)
 
 ===
 
-# Chain 306
+# Chain 301
 import ipaddress
-arg0 = '10.2.1.0/24'
+arg0 = '2001:db8::0/32'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
-arg1 = IPv4Network('0.0.0.1/32')
+arg1 = IPv6Network('::1/128')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(arg1, result0)
 
 ===
 
-# Chain 307
+# Chain 302
 import ipaddress
-arg0 = IPv4Network('0.0.0.4/32')
+arg0 = '::1%scope'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.subnet_of(result0)
 
 ===
 
-# Chain 308
+# Chain 303
 import ipaddress
-arg0 = IPv4Network('0.0.0.4/32')
+arg0 = '10.1.1.0/24'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.supernet_of(result0)
 
 ===
 
-# Chain 309
+# Chain 304
 import ipaddress
 arg0 = IPv4Network('0.0.0.5/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
@@ -2432,25 +2387,16 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 310
+# Chain 305
 import ipaddress
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = '::1%scope'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 311
-import ipaddress
-arg0 = IPv4Network('0.0.0.5/32')
-result0 = ipaddress.ip_network(arg0, fuzz_input)
-obj0 = IPv4Network('0.0.0.5/32')
-result1 = obj0.__init__(result0)
-
-===
-
-# Chain 312
+# Chain 306
 import ipaddress
 arg0 = '::1'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
@@ -2459,27 +2405,81 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 313
+# Chain 307
 import ipaddress
-arg0 = IPv4Network('0.0.0.5/32')
+arg0 = '10.2.1.0/24'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 314
+# Chain 308
 import ipaddress
-arg0 = '2001:db8::0/32'
+arg0 = '1.1.1.1'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__lt__(result0)
 
 ===
 
+# Chain 309
+import ipaddress
+arg0 = '1.1.1.1'
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+result1 = ipaddress._split_optional_netmask(result0)
+
+===
+
+# Chain 310
+import ipaddress
+arg0 = IPv4Network('0.0.0.1/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+arg1 = IPv4Address('1.1.1.1')
+result1 = ipaddress.summarize_address_range(result0, arg1)
+
+===
+
+# Chain 311
+import ipaddress
+arg0 = IPv4Network('0.0.0.2/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+arg1 = IPv4Address('0.0.0.3')
+result1 = ipaddress.summarize_address_range(arg1, result0)
+
+===
+
+# Chain 312
+import ipaddress
+arg0 = IPv4Network('0.0.0.3/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+arg1 = IPv6Interface('::2/128')
+obj0 = ipaddress._IPAddressBase()
+result1 = obj0._split_addr_prefix(result0, arg1)
+
+===
+
+# Chain 313
+import ipaddress
+arg0 = '::1'
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.overlaps(result0)
+
+===
+
+# Chain 314
+import ipaddress
+arg0 = IPv4Network('0.0.0.4/32')
+result0 = ipaddress.ip_network(arg0, fuzz_input)
+obj0 = IPv4Network('0.0.0.4/32')
+result1 = obj0.__init__(result0)
+
+===
+
 # Chain 315
 import ipaddress
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = IPv4Network('0.0.0.5/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.subnets(result0)
@@ -2488,7 +2488,7 @@ result1 = obj0.subnets(result0)
 
 # Chain 316
 import ipaddress
-arg0 = '::1'
+arg0 = '1.1.1.1'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.supernet(result0)
@@ -2497,7 +2497,7 @@ result1 = obj0.supernet(result0)
 
 # Chain 317
 import ipaddress
-arg0 = '10.1.1.0/24'
+arg0 = '10.2.1.0/24'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 result1 = ipaddress._split_optional_netmask(arg0)
 
@@ -2514,16 +2514,16 @@ result1 = ipaddress.summarize_address_range(arg0, arg1)
 
 # Chain 319
 import ipaddress
-arg0 = '::1%scope'
+arg0 = '::1'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
-arg1 = IPv4Network('0.0.0.3/32')
+arg1 = IPv4Address('1.1.1.1')
 result1 = ipaddress.summarize_address_range(arg1, arg0)
 
 ===
 
 # Chain 320
 import ipaddress
-arg0 = IPv4Network('0.0.0.2/32')
+arg0 = IPv4Network('0.0.0.3/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 result1 = ipaddress.get_mixed_type_key(arg0)
 
@@ -2531,9 +2531,9 @@ result1 = ipaddress.get_mixed_type_key(arg0)
 
 # Chain 321
 import ipaddress
-arg0 = 'camelot'
+arg0 = IPv4Network('0.0.0.0/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
-arg1 = 2
+arg1 = 1
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(arg0, arg1)
 
@@ -2541,7 +2541,7 @@ result1 = obj0._split_addr_prefix(arg0, arg1)
 
 # Chain 322
 import ipaddress
-arg0 = 'camelot'
+arg0 = '::1'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__eq__(arg0)
@@ -2550,7 +2550,7 @@ result1 = obj0.__eq__(arg0)
 
 # Chain 323
 import ipaddress
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = '2001:db8::0/32'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__lt__(arg0)
@@ -2559,7 +2559,7 @@ result1 = obj0.__lt__(arg0)
 
 # Chain 324
 import ipaddress
-arg0 = '10.2.1.0/24'
+arg0 = IPv4Network('0.0.0.3/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.__lt__(arg0)
@@ -2577,7 +2577,7 @@ result1 = obj0.__eq__(arg0)
 
 # Chain 326
 import ipaddress
-arg0 = '::1%scope'
+arg0 = IPv4Network('0.0.0.4/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.__contains__(arg0)
@@ -2586,7 +2586,7 @@ result1 = obj0.__contains__(arg0)
 
 # Chain 327
 import ipaddress
-arg0 = '::1'
+arg0 = '10.1.1.0/24'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.overlaps(arg0)
@@ -2595,7 +2595,7 @@ result1 = obj0.overlaps(arg0)
 
 # Chain 328
 import ipaddress
-arg0 = IPv4Network('0.0.0.3/32')
+arg0 = '1.1.1.1'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.address_exclude(arg0)
@@ -2604,7 +2604,7 @@ result1 = obj0.address_exclude(arg0)
 
 # Chain 329
 import ipaddress
-arg0 = IPv4Network('0.0.0.2/32')
+arg0 = '10.2.1.0/24'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.compare_networks(arg0)
@@ -2615,7 +2615,7 @@ result1 = obj0.compare_networks(arg0)
 import ipaddress
 arg0 = '10.1.1.0/24'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
-arg1 = IPv4Network('10.1.1.0/26')
+arg1 = IPv6Network('::2/128')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(arg0, arg1)
 
@@ -2623,9 +2623,9 @@ result1 = obj0._is_subnet_of(arg0, arg1)
 
 # Chain 331
 import ipaddress
-arg0 = IPv4Network('0.0.0.4/32')
+arg0 = IPv4Network('0.0.0.1/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
-arg1 = IPv4Network('0.0.0.4/32')
+arg1 = IPv6Network('::3/128')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(arg1, arg0)
 
@@ -2633,7 +2633,7 @@ result1 = obj0._is_subnet_of(arg1, arg0)
 
 # Chain 332
 import ipaddress
-arg0 = '10.2.1.0/24'
+arg0 = IPv4Network('0.0.0.5/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.subnet_of(arg0)
@@ -2642,7 +2642,7 @@ result1 = obj0.subnet_of(arg0)
 
 # Chain 333
 import ipaddress
-arg0 = IPv4Network('0.0.0.2/32')
+arg0 = IPv4Network('0.0.0.3/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.supernet_of(arg0)
@@ -2651,7 +2651,7 @@ result1 = obj0.supernet_of(arg0)
 
 # Chain 334
 import ipaddress
-arg0 = 'camelot'
+arg0 = IPv4Network('0.0.0.4/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__eq__(arg0)
@@ -2660,7 +2660,7 @@ result1 = obj0.__eq__(arg0)
 
 # Chain 335
 import ipaddress
-arg0 = IPv4Network('0.0.0.2/32')
+arg0 = '10.2.1.0/24'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__lt__(arg0)
@@ -2669,7 +2669,7 @@ result1 = obj0.__lt__(arg0)
 
 # Chain 336
 import ipaddress
-arg0 = '2001:db8::0/32'
+arg0 = '::1'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Network()
 result1 = obj0.__init__(arg0)
@@ -2678,7 +2678,7 @@ result1 = obj0.__init__(arg0)
 
 # Chain 337
 import ipaddress
-arg0 = '10.1.1.0/26'
+arg0 = IPv4Network('0.0.0.1/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Address()
 result1 = obj0.__eq__(arg0)
@@ -2687,7 +2687,7 @@ result1 = obj0.__eq__(arg0)
 
 # Chain 338
 import ipaddress
-arg0 = '10.2.1.0/24'
+arg0 = IPv4Network('0.0.0.4/32')
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__eq__(arg0)
@@ -2696,7 +2696,7 @@ result1 = obj0.__eq__(arg0)
 
 # Chain 339
 import ipaddress
-arg0 = IPv4Network('0.0.0.2/32')
+arg0 = '::1'
 result0 = ipaddress.ip_network(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__lt__(arg0)
@@ -2706,98 +2706,18 @@ result1 = obj0.__lt__(arg0)
 # Chain 340
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
-result1 = ipaddress.get_mixed_type_key(result0)
+result1 = ipaddress._split_optional_netmask(result0)
 
 ===
 
 # Chain 341
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__eq__(result0)
+result1 = ipaddress.get_mixed_type_key(result0)
 
 ===
 
 # Chain 342
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 343
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 344
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 345
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
-
-===
-
-# Chain 346
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 347
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 348
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv6Address()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 349
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 350
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 351
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-result1 = ipaddress._split_optional_netmask(result0)
-
-===
-
-# Chain 352
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._IPAddressBase()
@@ -2805,30 +2725,7 @@ result1 = obj0._split_addr_prefix(result0)
 
 ===
 
-# Chain 353
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
-result1 = obj0.__init__(result0)
-
-===
-
-# Chain 354
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__init__(result0)
-
-===
-
-# Chain 355
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-result1 = ipaddress.get_mixed_type_key(result0)
-
-===
-
-# Chain 356
+# Chain 343
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseAddress()
@@ -2836,7 +2733,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 357
+# Chain 344
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseAddress()
@@ -2844,7 +2741,7 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 358
+# Chain 345
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -2852,7 +2749,7 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 359
+# Chain 346
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -2860,7 +2757,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 360
+# Chain 347
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -2868,7 +2765,15 @@ result1 = obj0.__contains__(result0)
 
 ===
 
-# Chain 361
+# Chain 348
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__init__(result0)
+
+===
+
+# Chain 349
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -2876,7 +2781,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 362
+# Chain 350
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -2884,7 +2789,7 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 363
+# Chain 351
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv6Address()
@@ -2892,7 +2797,15 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 364
+# Chain 352
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__init__(result0)
+
+===
+
+# Chain 353
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
@@ -2900,7 +2813,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 365
+# Chain 354
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
@@ -2908,39 +2821,70 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 366
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.subnets(result0)
-
-===
-
-# Chain 367
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.supernet(result0)
-
-===
-
-# Chain 368
+# Chain 355
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 result1 = ipaddress._split_optional_netmask(result0)
 
 ===
 
-# Chain 369
+# Chain 356
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
-arg0 = IPv4Network('0.0.0.5/32')
+result1 = ipaddress.get_mixed_type_key(result0)
+
+===
+
+# Chain 357
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+arg0 = 1
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(result0, arg0)
 
 ===
 
-# Chain 370
+# Chain 358
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 359
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 360
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 361
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 362
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__contains__(result0)
+
+===
+
+# Chain 363
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -2948,11 +2892,67 @@ result1 = obj0.__init__(result0)
 
 ===
 
-# Chain 371
+# Chain 364
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 365
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 366
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv6Address()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 367
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__init__(result0)
+
+===
+
+# Chain 368
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 369
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 370
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.subnets(result0)
+
+===
+
+# Chain 371
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.supernet(result0)
 
 ===
 
@@ -2973,7 +2973,7 @@ result1 = ipaddress.get_mixed_type_key(fuzz_input)
 # Chain 374
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
-arg0 = 2
+arg0 = 1
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(fuzz_input, arg0)
 
@@ -3078,98 +3078,18 @@ result1 = obj0.__lt__(fuzz_input)
 # Chain 387
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
-result1 = ipaddress.get_mixed_type_key(result0)
+result1 = ipaddress._split_optional_netmask(result0)
 
 ===
 
 # Chain 388
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__eq__(result0)
+result1 = ipaddress.get_mixed_type_key(result0)
 
 ===
 
 # Chain 389
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseAddress()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 390
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 391
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 392
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.__contains__(result0)
-
-===
-
-# Chain 393
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 394
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 395
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv6Address()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 396
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__eq__(result0)
-
-===
-
-# Chain 397
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__lt__(result0)
-
-===
-
-# Chain 398
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-result1 = ipaddress._split_optional_netmask(result0)
-
-===
-
-# Chain 399
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._IPAddressBase()
@@ -3177,30 +3097,7 @@ result1 = obj0._split_addr_prefix(result0)
 
 ===
 
-# Chain 400
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv4Interface()
-result1 = obj0.__init__(result0)
-
-===
-
-# Chain 401
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress.IPv6Interface()
-result1 = obj0.__init__(result0)
-
-===
-
-# Chain 402
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-result1 = ipaddress.get_mixed_type_key(result0)
-
-===
-
-# Chain 403
+# Chain 390
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseAddress()
@@ -3208,7 +3105,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 404
+# Chain 391
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseAddress()
@@ -3216,7 +3113,7 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 405
+# Chain 392
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -3224,7 +3121,7 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 406
+# Chain 393
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -3232,7 +3129,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 407
+# Chain 394
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress._BaseNetwork()
@@ -3240,7 +3137,15 @@ result1 = obj0.__contains__(result0)
 
 ===
 
-# Chain 408
+# Chain 395
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__init__(result0)
+
+===
+
+# Chain 396
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -3248,7 +3153,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 409
+# Chain 397
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -3256,7 +3161,7 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 410
+# Chain 398
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv6Address()
@@ -3264,7 +3169,15 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 411
+# Chain 399
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__init__(result0)
+
+===
+
+# Chain 400
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
@@ -3272,7 +3185,7 @@ result1 = obj0.__eq__(result0)
 
 ===
 
-# Chain 412
+# Chain 401
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
@@ -3280,39 +3193,70 @@ result1 = obj0.__lt__(result0)
 
 ===
 
-# Chain 413
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.subnets(result0)
-
-===
-
-# Chain 414
-import ipaddress
-result0 = ipaddress.ip_interface(fuzz_input)
-obj0 = ipaddress._BaseNetwork()
-result1 = obj0.supernet(result0)
-
-===
-
-# Chain 415
+# Chain 402
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 result1 = ipaddress._split_optional_netmask(result0)
 
 ===
 
-# Chain 416
+# Chain 403
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
-arg0 = 1
+result1 = ipaddress.get_mixed_type_key(result0)
+
+===
+
+# Chain 404
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+arg0 = IPv6Interface('::/128')
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(result0, arg0)
 
 ===
 
-# Chain 417
+# Chain 405
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 406
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseAddress()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 407
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 408
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 409
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.__contains__(result0)
+
+===
+
+# Chain 410
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv4Interface()
@@ -3320,11 +3264,67 @@ result1 = obj0.__init__(result0)
 
 ===
 
-# Chain 418
+# Chain 411
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 412
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv4Interface()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 413
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv6Address()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 414
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__init__(result0)
+
+===
+
+# Chain 415
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__eq__(result0)
+
+===
+
+# Chain 416
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress.IPv6Interface()
+result1 = obj0.__lt__(result0)
+
+===
+
+# Chain 417
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.subnets(result0)
+
+===
+
+# Chain 418
+import ipaddress
+result0 = ipaddress.ip_interface(fuzz_input)
+obj0 = ipaddress._BaseNetwork()
+result1 = obj0.supernet(result0)
 
 ===
 
@@ -3345,7 +3345,7 @@ result1 = ipaddress.get_mixed_type_key(fuzz_input)
 # Chain 421
 import ipaddress
 result0 = ipaddress.ip_interface(fuzz_input)
-arg0 = '::1%scope'
+arg0 = 1
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(fuzz_input, arg0)
 
@@ -3518,7 +3518,7 @@ result1 = ipaddress.ip_interface(result0)
 # Chain 443
 import ipaddress
 result0 = ipaddress.v4_int_to_packed(fuzz_input)
-arg0 = 85
+arg0 = 939
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._check_packed_address(result0, arg0)
 
@@ -3527,7 +3527,7 @@ result1 = obj0._check_packed_address(result0, arg0)
 # Chain 444
 import ipaddress
 result0 = ipaddress.v4_int_to_packed(fuzz_input)
-arg0 = IPv4Network('0.0.0.1/32')
+arg0 = IPv6Interface('::3/128')
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(result0, arg0)
 
@@ -3668,7 +3668,7 @@ result1 = ipaddress.ip_interface(result0)
 # Chain 462
 import ipaddress
 result0 = ipaddress.v6_int_to_packed(fuzz_input)
-arg0 = 817
+arg0 = 878
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._check_packed_address(result0, arg0)
 
@@ -3677,7 +3677,7 @@ result1 = obj0._check_packed_address(result0, arg0)
 # Chain 463
 import ipaddress
 result0 = ipaddress.v6_int_to_packed(fuzz_input)
-arg0 = '::1%scope'
+arg0 = IPv6Interface('::/128')
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(result0, arg0)
 
@@ -3848,7 +3848,7 @@ result1 = obj0.__eq__(result0)
 # Chain 485
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = [b'\x19J\t\x9e \x97\x8e\x89', b'\x1a3:I\x1a\xdcad!,M\xa4z\xd7\x02t\x9eh\xd5\x18H\xac\r\x12>\x0b\xa1\xe333', b'\xd9\xf3\x13\x1c\xb6T/!\xa9A\xe8\xb1\x19\t\x80\x02\xe1+:\xf0N\xcaF\x08\xfdiK', b'\x80,\x7f\xd3z\xfa7\xe7\x1f\x03s\x0e\x82\xea\x83\xaf\x97\xfd\xf3\x15L\xdf\x97-\x9f\x98']
+arg0 = [True]
 obj0 = ipaddress._BaseV6()
 result1 = obj0._compress_hextets(result0, arg0)
 
@@ -3896,7 +3896,7 @@ result1 = ipaddress.ip_network(fuzz_input)
 # Chain 491
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = IPv4Network('0.0.0.2/32')
+arg0 = IPv4Address('0.0.0.3')
 result1 = ipaddress.summarize_address_range(fuzz_input, arg0)
 
 ===
@@ -3904,7 +3904,7 @@ result1 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 492
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = IPv4Address('1.1.1.0')
+arg0 = IPv4Address('0.0.0.3')
 result1 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -3919,7 +3919,7 @@ result1 = ipaddress.get_mixed_type_key(fuzz_input)
 # Chain 494
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = 1
+arg0 = IPv6Interface('::5/128')
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(fuzz_input, arg0)
 
@@ -3992,7 +3992,7 @@ result1 = obj0.compare_networks(fuzz_input)
 # Chain 503
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = IPv4Network('0.0.0.1/32')
+arg0 = IPv4Network('10.1.1.0/25')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(fuzz_input, arg0)
 
@@ -4001,7 +4001,7 @@ result1 = obj0._is_subnet_of(fuzz_input, arg0)
 # Chain 504
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = IPv4Network('0.0.0.4/32')
+arg0 = IPv4Network('10.1.1.0/24')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(arg0, fuzz_input)
 
@@ -4195,7 +4195,7 @@ result1 = obj0.__eq__(result0)
 # Chain 529
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = [625.6861229080484]
+arg0 = [-466, -226, 873]
 obj0 = ipaddress._BaseV6()
 result1 = obj0._compress_hextets(result0, arg0)
 
@@ -4243,7 +4243,7 @@ result1 = ipaddress.ip_network(fuzz_input)
 # Chain 535
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = IPv4Address('1.1.1.3')
+arg0 = IPv4Address('0.0.0.3')
 result1 = ipaddress.summarize_address_range(fuzz_input, arg0)
 
 ===
@@ -4251,7 +4251,7 @@ result1 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 536
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = IPv4Address('1.1.1.1')
+arg0 = IPv4Address('1.1.1.0')
 result1 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -4266,7 +4266,7 @@ result1 = ipaddress.get_mixed_type_key(fuzz_input)
 # Chain 538
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = 2
+arg0 = IPv6Interface('::/128')
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(fuzz_input, arg0)
 
@@ -4339,7 +4339,7 @@ result1 = obj0.compare_networks(fuzz_input)
 # Chain 547
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = IPv4Network('10.1.1.0/27')
+arg0 = IPv4Network('10.1.1.0/24')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(fuzz_input, arg0)
 
@@ -4348,7 +4348,7 @@ result1 = obj0._is_subnet_of(fuzz_input, arg0)
 # Chain 548
 import ipaddress
 result0 = ipaddress._split_optional_netmask(fuzz_input)
-arg0 = IPv4Network('10.1.1.0/24')
+arg0 = IPv4Network('10.1.1.0/26')
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0._is_subnet_of(arg0, fuzz_input)
 
@@ -4443,7 +4443,7 @@ result1 = obj0.__init__(fuzz_input)
 
 # Chain 560
 import ipaddress
-arg0 = 32
+arg0 = -322
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 result1 = ipaddress.ip_address(result0)
 
@@ -4451,7 +4451,7 @@ result1 = ipaddress.ip_address(result0)
 
 # Chain 561
 import ipaddress
-arg0 = -926
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 result1 = ipaddress.v4_int_to_packed(result0)
 
@@ -4459,7 +4459,7 @@ result1 = ipaddress.v4_int_to_packed(result0)
 
 # Chain 562
 import ipaddress
-arg0 = 301
+arg0 = 798
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 result1 = ipaddress.v6_int_to_packed(result0)
 
@@ -4467,7 +4467,7 @@ result1 = ipaddress.v6_int_to_packed(result0)
 
 # Chain 563
 import ipaddress
-arg0 = 32
+arg0 = 649
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._check_int_address(result0)
@@ -4476,7 +4476,7 @@ result1 = obj0._check_int_address(result0)
 
 # Chain 564
 import ipaddress
-arg0 = 32
+arg0 = 673
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._ip_int_from_prefix(result0)
@@ -4494,7 +4494,7 @@ result1 = obj0._prefix_from_ip_int(result0)
 
 # Chain 566
 import ipaddress
-arg0 = 32
+arg0 = -489
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._report_invalid_netmask(result0)
@@ -4512,7 +4512,7 @@ result1 = obj0._split_addr_prefix(result0)
 
 # Chain 568
 import ipaddress
-arg0 = 32
+arg0 = -522
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__eq__(result0)
@@ -4521,7 +4521,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 569
 import ipaddress
-arg0 = 32
+arg0 = -477
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__add__(result0)
@@ -4530,7 +4530,7 @@ result1 = obj0.__add__(result0)
 
 # Chain 570
 import ipaddress
-arg0 = -352
+arg0 = -898
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__sub__(result0)
@@ -4539,7 +4539,7 @@ result1 = obj0.__sub__(result0)
 
 # Chain 571
 import ipaddress
-arg0 = 32
+arg0 = -34
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.__getitem__(result0)
@@ -4548,7 +4548,7 @@ result1 = obj0.__getitem__(result0)
 
 # Chain 572
 import ipaddress
-arg0 = 32
+arg0 = 400
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseV4()
 result1 = obj0._make_netmask(result0)
@@ -4557,7 +4557,7 @@ result1 = obj0._make_netmask(result0)
 
 # Chain 573
 import ipaddress
-arg0 = -757
+arg0 = -972
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseV4()
 result1 = obj0._string_from_ip_int(result0)
@@ -4566,7 +4566,7 @@ result1 = obj0._string_from_ip_int(result0)
 
 # Chain 574
 import ipaddress
-arg0 = -944
+arg0 = 970
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv4Address()
 result1 = obj0.__init__(result0)
@@ -4584,7 +4584,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 576
 import ipaddress
-arg0 = 139
+arg0 = -290
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__eq__(result0)
@@ -4602,7 +4602,7 @@ result1 = obj0._make_netmask(result0)
 
 # Chain 578
 import ipaddress
-arg0 = -915
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseV6()
 result1 = obj0._string_from_ip_int(result0)
@@ -4620,7 +4620,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 580
 import ipaddress
-arg0 = 306
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv6Address()
 result1 = obj0.__eq__(result0)
@@ -4629,7 +4629,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 581
 import ipaddress
-arg0 = -870
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__init__(result0)
@@ -4655,7 +4655,7 @@ result1 = ipaddress.ip_address(result0)
 
 # Chain 584
 import ipaddress
-arg0 = -150
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 result1 = ipaddress.ip_network(result0)
 
@@ -4663,7 +4663,7 @@ result1 = ipaddress.ip_network(result0)
 
 # Chain 585
 import ipaddress
-arg0 = 32
+arg0 = 261
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 result1 = ipaddress.v4_int_to_packed(result0)
 
@@ -4671,7 +4671,7 @@ result1 = ipaddress.v4_int_to_packed(result0)
 
 # Chain 586
 import ipaddress
-arg0 = 822
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 result1 = ipaddress.v6_int_to_packed(result0)
 
@@ -4679,7 +4679,7 @@ result1 = ipaddress.v6_int_to_packed(result0)
 
 # Chain 587
 import ipaddress
-arg0 = -881
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._check_int_address(result0)
@@ -4690,7 +4690,7 @@ result1 = obj0._check_int_address(result0)
 import ipaddress
 arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
-arg1 = b'\x00\x00\x00\x00\x00'
+arg1 = b'\xb4\x9544\x8562\x0c\x7fQ\xc6\xcef\xda\xdc\x8dj\x0b;\xc2i\xdf'
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._check_packed_address(arg1, result0)
 
@@ -4698,9 +4698,9 @@ result1 = obj0._check_packed_address(arg1, result0)
 
 # Chain 589
 import ipaddress
-arg0 = -677
+arg0 = 460
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
-arg1 = -603
+arg1 = 24
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._ip_int_from_prefix(result0, arg1)
 
@@ -4710,7 +4710,7 @@ result1 = obj0._ip_int_from_prefix(result0, arg1)
 import ipaddress
 arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
-arg1 = 251723775
+arg1 = 4294868992
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._prefix_from_ip_int(result0, arg1)
 
@@ -4718,9 +4718,9 @@ result1 = obj0._prefix_from_ip_int(result0, arg1)
 
 # Chain 591
 import ipaddress
-arg0 = -474
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
-arg1 = '-1'
+arg1 = '5l #Pos<uT\n2Mfj9_r8&\n\n9$'
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._report_invalid_netmask(result0, arg1)
 
@@ -4728,9 +4728,9 @@ result1 = obj0._report_invalid_netmask(result0, arg1)
 
 # Chain 592
 import ipaddress
-arg0 = 493
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
-arg1 = 2
+arg1 = IPv6Interface('::5/128')
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(result0, arg1)
 
@@ -4738,7 +4738,7 @@ result1 = obj0._split_addr_prefix(result0, arg1)
 
 # Chain 593
 import ipaddress
-arg0 = 20
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__eq__(result0)
@@ -4765,7 +4765,7 @@ result1 = obj0.__sub__(result0)
 
 # Chain 596
 import ipaddress
-arg0 = 686
+arg0 = -152
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.__getitem__(result0)
@@ -4774,7 +4774,7 @@ result1 = obj0.__getitem__(result0)
 
 # Chain 597
 import ipaddress
-arg0 = 32
+arg0 = -618
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.subnets(result0)
@@ -4783,7 +4783,7 @@ result1 = obj0.subnets(result0)
 
 # Chain 598
 import ipaddress
-arg0 = 32
+arg0 = -915
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.subnets(result0)
@@ -4792,7 +4792,7 @@ result1 = obj0.subnets(result0)
 
 # Chain 599
 import ipaddress
-arg0 = 817
+arg0 = 32
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.supernet(result0)
@@ -4801,7 +4801,7 @@ result1 = obj0.supernet(result0)
 
 # Chain 600
 import ipaddress
-arg0 = 898
+arg0 = -186
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.supernet(result0)
@@ -4810,9 +4810,9 @@ result1 = obj0.supernet(result0)
 
 # Chain 601
 import ipaddress
-arg0 = 32
+arg0 = 19
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
-arg1 = ' 6UP\r%;t|0qW'
+arg1 = 32
 obj0 = ipaddress._BaseV4()
 result1 = obj0._make_netmask(result0, arg1)
 
@@ -4820,9 +4820,9 @@ result1 = obj0._make_netmask(result0, arg1)
 
 # Chain 602
 import ipaddress
-arg0 = 32
+arg0 = 397
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
-arg1 = 331
+arg1 = -465
 obj0 = ipaddress._BaseV4()
 result1 = obj0._string_from_ip_int(result0, arg1)
 
@@ -4830,7 +4830,7 @@ result1 = obj0._string_from_ip_int(result0, arg1)
 
 # Chain 603
 import ipaddress
-arg0 = -472
+arg0 = 241
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv4Address()
 result1 = obj0.__init__(result0)
@@ -4839,7 +4839,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 604
 import ipaddress
-arg0 = 766
+arg0 = -757
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__init__(result0)
@@ -4848,7 +4848,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 605
 import ipaddress
-arg0 = 32
+arg0 = -226
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__eq__(result0)
@@ -4866,9 +4866,9 @@ result1 = obj0.__init__(result0)
 
 # Chain 607
 import ipaddress
-arg0 = 32
+arg0 = -593
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
-arg1 = "f&'dZ2]Y9ikB{U3@|\x0cWx"
+arg1 = 128
 obj0 = ipaddress._BaseV6()
 result1 = obj0._make_netmask(result0, arg1)
 
@@ -4876,7 +4876,7 @@ result1 = obj0._make_netmask(result0, arg1)
 
 # Chain 608
 import ipaddress
-arg0 = -739
+arg0 = 768
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress._BaseV6()
 result1 = obj0._string_from_ip_int(result0)
@@ -4885,7 +4885,7 @@ result1 = obj0._string_from_ip_int(result0)
 
 # Chain 609
 import ipaddress
-arg0 = -341
+arg0 = 607
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv6Address()
 result1 = obj0.__init__(result0)
@@ -4894,7 +4894,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 610
 import ipaddress
-arg0 = 32
+arg0 = -999
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv6Address()
 result1 = obj0.__eq__(result0)
@@ -4903,7 +4903,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 611
 import ipaddress
-arg0 = 32
+arg0 = 825
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__init__(result0)
@@ -4921,7 +4921,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 613
 import ipaddress
-arg0 = 32
+arg0 = -77
 result0 = ipaddress._count_righthand_zero_bits(fuzz_input, arg0)
 obj0 = ipaddress.IPv6Network()
 result1 = obj0.__init__(result0)
@@ -4930,7 +4930,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 614
 import ipaddress
-arg0 = 98303
+arg0 = -200
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 result1 = ipaddress.ip_address(result0)
 
@@ -4938,7 +4938,7 @@ result1 = ipaddress.ip_address(result0)
 
 # Chain 615
 import ipaddress
-arg0 = 278
+arg0 = 4294868992
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 result1 = ipaddress.v4_int_to_packed(result0)
 
@@ -4946,7 +4946,7 @@ result1 = ipaddress.v4_int_to_packed(result0)
 
 # Chain 616
 import ipaddress
-arg0 = 0
+arg0 = 387
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 result1 = ipaddress.v6_int_to_packed(result0)
 
@@ -4954,7 +4954,7 @@ result1 = ipaddress.v6_int_to_packed(result0)
 
 # Chain 617
 import ipaddress
-arg0 = 4294967040
+arg0 = 567
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._check_int_address(result0)
@@ -4963,7 +4963,7 @@ result1 = obj0._check_int_address(result0)
 
 # Chain 618
 import ipaddress
-arg0 = 438
+arg0 = 98303
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._ip_int_from_prefix(result0)
@@ -4972,7 +4972,7 @@ result1 = obj0._ip_int_from_prefix(result0)
 
 # Chain 619
 import ipaddress
-arg0 = 904
+arg0 = 770
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._prefix_from_ip_int(result0)
@@ -4981,7 +4981,7 @@ result1 = obj0._prefix_from_ip_int(result0)
 
 # Chain 620
 import ipaddress
-arg0 = -450
+arg0 = -604
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._report_invalid_netmask(result0)
@@ -4990,7 +4990,7 @@ result1 = obj0._report_invalid_netmask(result0)
 
 # Chain 621
 import ipaddress
-arg0 = 0
+arg0 = 846
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(result0)
@@ -4999,7 +4999,7 @@ result1 = obj0._split_addr_prefix(result0)
 
 # Chain 622
 import ipaddress
-arg0 = 4294868992
+arg0 = 18
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__eq__(result0)
@@ -5008,7 +5008,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 623
 import ipaddress
-arg0 = 4043243520
+arg0 = 98303
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__add__(result0)
@@ -5017,7 +5017,7 @@ result1 = obj0.__add__(result0)
 
 # Chain 624
 import ipaddress
-arg0 = -169
+arg0 = 4294868992
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__sub__(result0)
@@ -5026,7 +5026,7 @@ result1 = obj0.__sub__(result0)
 
 # Chain 625
 import ipaddress
-arg0 = -363
+arg0 = 4294868992
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.__getitem__(result0)
@@ -5035,7 +5035,7 @@ result1 = obj0.__getitem__(result0)
 
 # Chain 626
 import ipaddress
-arg0 = -929
+arg0 = 370
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseV4()
 result1 = obj0._make_netmask(result0)
@@ -5044,7 +5044,7 @@ result1 = obj0._make_netmask(result0)
 
 # Chain 627
 import ipaddress
-arg0 = 98303
+arg0 = 109
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseV4()
 result1 = obj0._string_from_ip_int(result0)
@@ -5062,7 +5062,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 629
 import ipaddress
-arg0 = 98303
+arg0 = 4294868992
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__init__(result0)
@@ -5071,7 +5071,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 630
 import ipaddress
-arg0 = 293
+arg0 = 773
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__eq__(result0)
@@ -5080,7 +5080,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 631
 import ipaddress
-arg0 = 4294967040
+arg0 = 98303
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseV6()
 result1 = obj0._make_netmask(result0)
@@ -5089,7 +5089,7 @@ result1 = obj0._make_netmask(result0)
 
 # Chain 632
 import ipaddress
-arg0 = 251723775
+arg0 = 170
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseV6()
 result1 = obj0._string_from_ip_int(result0)
@@ -5098,7 +5098,7 @@ result1 = obj0._string_from_ip_int(result0)
 
 # Chain 633
 import ipaddress
-arg0 = 230
+arg0 = 4294967040
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Address()
 result1 = obj0.__init__(result0)
@@ -5107,7 +5107,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 634
 import ipaddress
-arg0 = 4294868992
+arg0 = 52
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Address()
 result1 = obj0.__eq__(result0)
@@ -5116,7 +5116,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 635
 import ipaddress
-arg0 = 4294868992
+arg0 = -307
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__init__(result0)
@@ -5125,7 +5125,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 636
 import ipaddress
-arg0 = 460
+arg0 = 30
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__eq__(result0)
@@ -5134,7 +5134,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 637
 import ipaddress
-arg0 = 98303
+arg0 = 4043243520
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 result1 = ipaddress.ip_address(result0)
 
@@ -5142,7 +5142,7 @@ result1 = ipaddress.ip_address(result0)
 
 # Chain 638
 import ipaddress
-arg0 = 56
+arg0 = 4294868992
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 result1 = ipaddress.ip_network(result0)
 
@@ -5150,7 +5150,7 @@ result1 = ipaddress.ip_network(result0)
 
 # Chain 639
 import ipaddress
-arg0 = 98303
+arg0 = -17
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 result1 = ipaddress.v4_int_to_packed(result0)
 
@@ -5158,7 +5158,7 @@ result1 = ipaddress.v4_int_to_packed(result0)
 
 # Chain 640
 import ipaddress
-arg0 = 742
+arg0 = 902
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 result1 = ipaddress.v6_int_to_packed(result0)
 
@@ -5166,7 +5166,7 @@ result1 = ipaddress.v6_int_to_packed(result0)
 
 # Chain 641
 import ipaddress
-arg0 = -700
+arg0 = 584
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._check_int_address(result0)
@@ -5175,9 +5175,9 @@ result1 = obj0._check_int_address(result0)
 
 # Chain 642
 import ipaddress
-arg0 = 176
+arg0 = -796
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
-arg1 = b'=5X\xcf\xf1\xfd\xe3\x19\xa5\xab'
+arg1 = b'\xac\xd5Am\x90G\xdf\xf6\xc7si=\xf5\xbb\x17N\xe2\xc5dr*`ro\x14\x83\xf5'
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._check_packed_address(arg1, result0)
 
@@ -5185,7 +5185,7 @@ result1 = obj0._check_packed_address(arg1, result0)
 
 # Chain 643
 import ipaddress
-arg0 = 4294868992
+arg0 = 0
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 arg1 = 0
 obj0 = ipaddress._IPAddressBase()
@@ -5197,7 +5197,7 @@ result1 = obj0._ip_int_from_prefix(result0, arg1)
 import ipaddress
 arg0 = 4294868992
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
-arg1 = 322
+arg1 = -15
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._prefix_from_ip_int(result0, arg1)
 
@@ -5207,7 +5207,7 @@ result1 = obj0._prefix_from_ip_int(result0, arg1)
 import ipaddress
 arg0 = 4043243520
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
-arg1 = '-1'
+arg1 = ' 1 '
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._report_invalid_netmask(result0, arg1)
 
@@ -5215,9 +5215,9 @@ result1 = obj0._report_invalid_netmask(result0, arg1)
 
 # Chain 646
 import ipaddress
-arg0 = -932
+arg0 = -905
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
-arg1 = IPv4Network('0.0.0.3/32')
+arg1 = 1
 obj0 = ipaddress._IPAddressBase()
 result1 = obj0._split_addr_prefix(result0, arg1)
 
@@ -5225,7 +5225,7 @@ result1 = obj0._split_addr_prefix(result0, arg1)
 
 # Chain 647
 import ipaddress
-arg0 = 709
+arg0 = -754
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__eq__(result0)
@@ -5234,7 +5234,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 648
 import ipaddress
-arg0 = 622
+arg0 = 834
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__add__(result0)
@@ -5243,7 +5243,7 @@ result1 = obj0.__add__(result0)
 
 # Chain 649
 import ipaddress
-arg0 = -172
+arg0 = -673
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseAddress()
 result1 = obj0.__sub__(result0)
@@ -5252,7 +5252,7 @@ result1 = obj0.__sub__(result0)
 
 # Chain 650
 import ipaddress
-arg0 = -927
+arg0 = 4294868992
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.__getitem__(result0)
@@ -5261,7 +5261,7 @@ result1 = obj0.__getitem__(result0)
 
 # Chain 651
 import ipaddress
-arg0 = 0
+arg0 = 593
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.subnets(result0)
@@ -5270,7 +5270,7 @@ result1 = obj0.subnets(result0)
 
 # Chain 652
 import ipaddress
-arg0 = 574
+arg0 = 98303
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.subnets(result0)
@@ -5279,7 +5279,7 @@ result1 = obj0.subnets(result0)
 
 # Chain 653
 import ipaddress
-arg0 = 4294967040
+arg0 = 0
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.supernet(result0)
@@ -5288,7 +5288,7 @@ result1 = obj0.supernet(result0)
 
 # Chain 654
 import ipaddress
-arg0 = 4043243520
+arg0 = 4294868992
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseNetwork()
 result1 = obj0.supernet(result0)
@@ -5297,7 +5297,7 @@ result1 = obj0.supernet(result0)
 
 # Chain 655
 import ipaddress
-arg0 = 505
+arg0 = 4043243520
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 arg1 = 32
 obj0 = ipaddress._BaseV4()
@@ -5307,9 +5307,9 @@ result1 = obj0._make_netmask(result0, arg1)
 
 # Chain 656
 import ipaddress
-arg0 = 835
+arg0 = 4294868992
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
-arg1 = 196
+arg1 = 16843009
 obj0 = ipaddress._BaseV4()
 result1 = obj0._string_from_ip_int(result0, arg1)
 
@@ -5317,7 +5317,7 @@ result1 = obj0._string_from_ip_int(result0, arg1)
 
 # Chain 657
 import ipaddress
-arg0 = 4294868992
+arg0 = -293
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Address()
 result1 = obj0.__init__(result0)
@@ -5326,7 +5326,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 658
 import ipaddress
-arg0 = -262
+arg0 = 31
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__init__(result0)
@@ -5335,7 +5335,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 659
 import ipaddress
-arg0 = 251723775
+arg0 = 4294967040
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Interface()
 result1 = obj0.__eq__(result0)
@@ -5344,7 +5344,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 660
 import ipaddress
-arg0 = 4294868992
+arg0 = -565
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv4Network()
 result1 = obj0.__init__(result0)
@@ -5353,9 +5353,9 @@ result1 = obj0.__init__(result0)
 
 # Chain 661
 import ipaddress
-arg0 = 4294868992
+arg0 = -733
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
-arg1 = ',.,eSnqqw baQ`t#5;ZtS[\n>'
+arg1 = 'MzC]ncY4-n(8xp'
 obj0 = ipaddress._BaseV6()
 result1 = obj0._make_netmask(result0, arg1)
 
@@ -5363,7 +5363,7 @@ result1 = obj0._make_netmask(result0, arg1)
 
 # Chain 662
 import ipaddress
-arg0 = 892
+arg0 = 4043243520
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress._BaseV6()
 result1 = obj0._string_from_ip_int(result0)
@@ -5372,7 +5372,7 @@ result1 = obj0._string_from_ip_int(result0)
 
 # Chain 663
 import ipaddress
-arg0 = 251723775
+arg0 = 979
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Address()
 result1 = obj0.__init__(result0)
@@ -5381,7 +5381,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 664
 import ipaddress
-arg0 = 251723775
+arg0 = 4043243520
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Address()
 result1 = obj0.__eq__(result0)
@@ -5390,7 +5390,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 665
 import ipaddress
-arg0 = 0
+arg0 = -579
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__init__(result0)
@@ -5399,7 +5399,7 @@ result1 = obj0.__init__(result0)
 
 # Chain 666
 import ipaddress
-arg0 = 890
+arg0 = 978
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Interface()
 result1 = obj0.__eq__(result0)
@@ -5408,7 +5408,7 @@ result1 = obj0.__eq__(result0)
 
 # Chain 667
 import ipaddress
-arg0 = -836
+arg0 = -825
 result0 = ipaddress._count_righthand_zero_bits(arg0, fuzz_input)
 obj0 = ipaddress.IPv6Network()
 result1 = obj0.__init__(result0)
@@ -5442,7 +5442,7 @@ result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 671
 import ipaddress
 obj0 = ipaddress.IPv4Address(fuzz_input)
-arg0 = IPv4Address('1.1.1.0')
+arg0 = IPv4Address('1.1.1.1')
 result0 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -5617,7 +5617,7 @@ result0 = obj1.supernet(obj0)
 # Chain 694
 import ipaddress
 obj0 = ipaddress.IPv4Address(fuzz_input)
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = IPv4Address('0.0.0.5')
 result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 
 ===
@@ -5625,7 +5625,7 @@ result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 695
 import ipaddress
 obj0 = ipaddress.IPv4Address(fuzz_input)
-arg0 = IPv4Address('1.1.1.0')
+arg0 = IPv4Address('0.0.0.3')
 result0 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -5800,7 +5800,7 @@ result0 = obj1.supernet(obj0)
 # Chain 718
 import ipaddress
 obj0 = ipaddress.IPv4Address(fuzz_input)
-arg0 = IPv4Address('1.1.1.4')
+arg0 = IPv4Address('1.1.1.1')
 result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 
 ===
@@ -5808,7 +5808,7 @@ result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 719
 import ipaddress
 obj0 = ipaddress.IPv4Address(fuzz_input)
-arg0 = IPv4Network('0.0.0.5/32')
+arg0 = IPv4Address('0.0.0.2')
 result0 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -5983,7 +5983,7 @@ result0 = obj1.supernet(obj0)
 # Chain 742
 import ipaddress
 obj0 = ipaddress.IPv4Address(fuzz_input)
-arg0 = IPv4Address('1.1.1.4')
+arg0 = IPv4Address('0.0.0.4')
 result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 
 ===
@@ -5991,7 +5991,7 @@ result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 743
 import ipaddress
 obj0 = ipaddress.IPv4Address(fuzz_input)
-arg0 = IPv4Address('1.1.1.1')
+arg0 = IPv4Address('0.0.0.1')
 result0 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -6187,7 +6187,7 @@ result0 = ipaddress.get_mixed_type_key(fuzz_input)
 # Chain 769
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-arg0 = '::1%scope'
+arg0 = IPv6Interface('::5/128')
 obj1 = ipaddress._IPAddressBase()
 result0 = obj1._split_addr_prefix(fuzz_input, arg0)
 
@@ -6296,7 +6296,7 @@ result0 = obj0.__str__()
 # Chain 783
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-arg0 = IPv6Address('::1')
+arg0 = IPv6Interface('::1/128')
 result0 = obj0.__eq__(arg0)
 
 ===
@@ -6493,55 +6493,47 @@ result0 = obj0.__str__()
 # Chain 809
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-arg0 = IPv4Network('0.0.0.1/32')
-result0 = obj0.__eq__(arg0)
+arg0 = IPv4Address('0.0.0.1')
+result0 = obj0.__lt__(arg0)
 
 ===
 
 # Chain 810
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-arg0 = IPv4Network('0.0.0.4/32')
-result0 = obj0.__lt__(arg0)
+result0 = obj0.__hash__()
 
 ===
 
 # Chain 811
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-result0 = obj0.__hash__()
+result0 = obj0.ip()
 
 ===
 
 # Chain 812
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-result0 = obj0.ip()
+result0 = obj0.with_prefixlen()
 
 ===
 
 # Chain 813
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-result0 = obj0.with_prefixlen()
+result0 = obj0.with_netmask()
 
 ===
 
 # Chain 814
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-result0 = obj0.with_netmask()
-
-===
-
-# Chain 815
-import ipaddress
-obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.with_hostmask()
 
 ===
 
-# Chain 816
+# Chain 815
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -6549,7 +6541,7 @@ result0 = obj1.subnets(obj0)
 
 ===
 
-# Chain 817
+# Chain 816
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -6557,37 +6549,37 @@ result0 = obj1.supernet(obj0)
 
 ===
 
-# Chain 818
+# Chain 817
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = ipaddress.ip_interface(fuzz_input)
 
 ===
 
-# Chain 819
+# Chain 818
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = ipaddress._split_optional_netmask(fuzz_input)
 
 ===
 
-# Chain 820
+# Chain 819
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = ipaddress.get_mixed_type_key(fuzz_input)
 
 ===
 
-# Chain 821
+# Chain 820
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-arg0 = '::1%scope'
+arg0 = 2
 obj1 = ipaddress._IPAddressBase()
 result0 = obj1._split_addr_prefix(fuzz_input, arg0)
 
 ===
 
-# Chain 822
+# Chain 821
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseAddress()
@@ -6595,10 +6587,18 @@ result0 = obj1.__eq__(fuzz_input)
 
 ===
 
-# Chain 823
+# Chain 822
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseAddress()
+result0 = obj1.__lt__(fuzz_input)
+
+===
+
+# Chain 823
+import ipaddress
+obj0 = ipaddress.IPv4Interface(fuzz_input)
+obj1 = ipaddress._BaseNetwork()
 result0 = obj1.__lt__(fuzz_input)
 
 ===
@@ -6607,7 +6607,7 @@ result0 = obj1.__lt__(fuzz_input)
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
-result0 = obj1.__lt__(fuzz_input)
+result0 = obj1.__eq__(fuzz_input)
 
 ===
 
@@ -6615,33 +6615,25 @@ result0 = obj1.__lt__(fuzz_input)
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
-result0 = obj1.__eq__(fuzz_input)
+result0 = obj1.__contains__(fuzz_input)
 
 ===
 
 # Chain 826
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result0 = obj1.__contains__(fuzz_input)
+result0 = obj0.__eq__(fuzz_input)
 
 ===
 
 # Chain 827
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-result0 = obj0.__eq__(fuzz_input)
-
-===
-
-# Chain 828
-import ipaddress
-obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.__lt__(fuzz_input)
 
 ===
 
-# Chain 829
+# Chain 828
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress.IPv6Address()
@@ -6649,7 +6641,7 @@ result0 = obj1.__eq__(fuzz_input)
 
 ===
 
-# Chain 830
+# Chain 829
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress.IPv6Interface()
@@ -6657,7 +6649,7 @@ result0 = obj1.__init__(fuzz_input)
 
 ===
 
-# Chain 831
+# Chain 830
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress.IPv6Interface()
@@ -6665,7 +6657,7 @@ result0 = obj1.__eq__(fuzz_input)
 
 ===
 
-# Chain 832
+# Chain 831
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress.IPv6Interface()
@@ -6673,64 +6665,64 @@ result0 = obj1.__lt__(fuzz_input)
 
 ===
 
-# Chain 833
+# Chain 832
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.hostmask()
 
 ===
 
-# Chain 834
+# Chain 833
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.__str__()
 
 ===
 
-# Chain 835
+# Chain 834
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-arg0 = IPv4Network('0.0.0.1/32')
+arg0 = IPv6Interface('::1/128')
 result0 = obj0.__lt__(arg0)
 
 ===
 
-# Chain 836
+# Chain 835
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.__hash__()
 
 ===
 
-# Chain 837
+# Chain 836
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.ip()
 
 ===
 
-# Chain 838
+# Chain 837
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.with_prefixlen()
 
 ===
 
-# Chain 839
+# Chain 838
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.with_netmask()
 
 ===
 
-# Chain 840
+# Chain 839
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.with_hostmask()
 
 ===
 
-# Chain 841
+# Chain 840
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -6738,7 +6730,7 @@ result0 = obj1.subnets(obj0)
 
 ===
 
-# Chain 842
+# Chain 841
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -6746,37 +6738,37 @@ result0 = obj1.supernet(obj0)
 
 ===
 
-# Chain 843
+# Chain 842
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = ipaddress.ip_interface(fuzz_input)
 
 ===
 
-# Chain 844
+# Chain 843
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = ipaddress._split_optional_netmask(fuzz_input)
 
 ===
 
-# Chain 845
+# Chain 844
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = ipaddress.get_mixed_type_key(fuzz_input)
 
 ===
 
-# Chain 846
+# Chain 845
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-arg0 = 1
+arg0 = IPv6Interface('::1/128')
 obj1 = ipaddress._IPAddressBase()
 result0 = obj1._split_addr_prefix(fuzz_input, arg0)
 
 ===
 
-# Chain 847
+# Chain 846
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseAddress()
@@ -6784,10 +6776,18 @@ result0 = obj1.__eq__(fuzz_input)
 
 ===
 
-# Chain 848
+# Chain 847
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseAddress()
+result0 = obj1.__lt__(fuzz_input)
+
+===
+
+# Chain 848
+import ipaddress
+obj0 = ipaddress.IPv4Interface(fuzz_input)
+obj1 = ipaddress._BaseNetwork()
 result0 = obj1.__lt__(fuzz_input)
 
 ===
@@ -6796,7 +6796,7 @@ result0 = obj1.__lt__(fuzz_input)
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
-result0 = obj1.__lt__(fuzz_input)
+result0 = obj1.__eq__(fuzz_input)
 
 ===
 
@@ -6804,33 +6804,25 @@ result0 = obj1.__lt__(fuzz_input)
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
-result0 = obj1.__eq__(fuzz_input)
+result0 = obj1.__contains__(fuzz_input)
 
 ===
 
 # Chain 851
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result0 = obj1.__contains__(fuzz_input)
+result0 = obj0.__eq__(fuzz_input)
 
 ===
 
 # Chain 852
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
-result0 = obj0.__eq__(fuzz_input)
-
-===
-
-# Chain 853
-import ipaddress
-obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.__lt__(fuzz_input)
 
 ===
 
-# Chain 854
+# Chain 853
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress.IPv6Address()
@@ -6838,7 +6830,7 @@ result0 = obj1.__eq__(fuzz_input)
 
 ===
 
-# Chain 855
+# Chain 854
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress.IPv6Interface()
@@ -6846,7 +6838,7 @@ result0 = obj1.__init__(fuzz_input)
 
 ===
 
-# Chain 856
+# Chain 855
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress.IPv6Interface()
@@ -6854,7 +6846,7 @@ result0 = obj1.__eq__(fuzz_input)
 
 ===
 
-# Chain 857
+# Chain 856
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 obj1 = ipaddress.IPv6Interface()
@@ -6862,24 +6854,32 @@ result0 = obj1.__lt__(fuzz_input)
 
 ===
 
-# Chain 858
+# Chain 857
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.hostmask()
 
 ===
 
-# Chain 859
+# Chain 858
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 result0 = obj0.__str__()
 
 ===
 
-# Chain 860
+# Chain 859
 import ipaddress
 obj0 = ipaddress.IPv4Interface(fuzz_input)
 arg0 = IPv4Address('0.0.0.1')
+result0 = obj0.__eq__(arg0)
+
+===
+
+# Chain 860
+import ipaddress
+obj0 = ipaddress.IPv4Interface(fuzz_input)
+arg0 = IPv6Interface('::5/128')
 result0 = obj0.__lt__(arg0)
 
 ===
@@ -6921,10 +6921,10 @@ result0 = obj0.with_hostmask()
 
 # Chain 866
 import ipaddress
-arg0 = IPv6Interface('::4/128')
+arg0 = 2
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = '10.2.1.0/24'
+arg1 = IPv4Network('0.0.0.0/32')
 result1 = ipaddress.ip_network(arg1, result0)
 
 ===
@@ -6934,18 +6934,18 @@ import ipaddress
 arg0 = IPv6Interface('::1/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.2/32')
-obj1 = IPv4Network('0.0.0.2/32')
+arg1 = IPv4Network('0.0.0.5/32')
+obj1 = IPv4Network('0.0.0.5/32')
 result1 = obj1.__init__(arg1, result0)
 
 ===
 
 # Chain 868
 import ipaddress
-arg0 = 'bogus'
+arg0 = '10/8'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = ',g:6H+P--mF<"?w\r;j6[lBjQT$ '
+arg1 = 'camelot'
 obj1 = ipaddress.IPv6Network()
 result1 = obj1.__init__(arg1, result0)
 
@@ -6953,65 +6953,34 @@ result1 = obj1.__init__(arg1, result0)
 
 # Chain 869
 import ipaddress
-arg0 = '/'
+arg0 = IPv6Interface('::1/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress.ip_network(fuzz_input)
+result1 = ipaddress._find_address_range(fuzz_input)
 
 ===
 
 # Chain 870
 import ipaddress
-arg0 = IPv6Interface('::1/128')
+arg0 = IPv6Interface('::/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress._split_optional_netmask(fuzz_input)
+result1 = ipaddress._collapse_addresses_internal(fuzz_input)
 
 ===
 
 # Chain 871
 import ipaddress
-arg0 = 1
+arg0 = IPv6Interface('::1/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.5/32')
-result1 = ipaddress.summarize_address_range(fuzz_input, arg1)
+result1 = ipaddress.collapse_addresses(fuzz_input)
 
 ===
 
 # Chain 872
 import ipaddress
-arg0 = 'google.com'
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.1/32')
-result1 = ipaddress.summarize_address_range(arg1, fuzz_input)
-
-===
-
-# Chain 873
-import ipaddress
-arg0 = 'bogus'
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress.get_mixed_type_key(fuzz_input)
-
-===
-
-# Chain 874
-import ipaddress
-arg0 = IPv6Interface('::1/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-arg1 = 2
-obj1 = ipaddress._IPAddressBase()
-result1 = obj1._split_addr_prefix(fuzz_input, arg1)
-
-===
-
-# Chain 875
-import ipaddress
-arg0 = '10/8'
+arg0 = '/8'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress._BaseAddress()
@@ -7019,13 +6988,43 @@ result1 = obj1.__eq__(fuzz_input)
 
 ===
 
-# Chain 876
+# Chain 873
 import ipaddress
-arg0 = 'bogus'
+arg0 = IPv6Interface('::5/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseAddress()
-result1 = obj1.__lt__(fuzz_input)
+arg1 = ['6n6rW<4DLSvm52q-9Y`^)TQb\\y1*~i_;', '\r)\t?F@";?', 'w;!`B_.DdX']
+obj1 = ipaddress._BaseV6()
+result1 = obj1._compress_hextets(fuzz_input, arg1)
+
+===
+
+# Chain 874
+import ipaddress
+arg0 = IPv6Interface('::5/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = ipaddress.IPv6Address()
+result1 = obj1.__eq__(fuzz_input)
+
+===
+
+# Chain 875
+import ipaddress
+arg0 = IPv6Interface('::3/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = IPv6Interface('::3/128')
+result1 = obj1.__eq__(fuzz_input)
+
+===
+
+# Chain 876
+import ipaddress
+arg0 = 'camelot'
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+result1 = ipaddress.ip_interface(fuzz_input)
 
 ===
 
@@ -7034,14 +7033,53 @@ import ipaddress
 arg0 = 'google.com'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1.__lt__(fuzz_input)
+result1 = ipaddress._split_optional_netmask(fuzz_input)
 
 ===
 
 # Chain 878
 import ipaddress
+arg0 = IPv6Interface('::4/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+result1 = ipaddress.get_mixed_type_key(fuzz_input)
+
+===
+
+# Chain 879
+import ipaddress
+arg0 = IPv6Interface('::4/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+arg1 = 2
+obj1 = ipaddress._IPAddressBase()
+result1 = obj1._split_addr_prefix(fuzz_input, arg1)
+
+===
+
+# Chain 880
+import ipaddress
 arg0 = '10/8'
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = ipaddress._BaseAddress()
+result1 = obj1.__lt__(fuzz_input)
+
+===
+
+# Chain 881
+import ipaddress
+arg0 = IPv6Interface('::/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1.__lt__(fuzz_input)
+
+===
+
+# Chain 882
+import ipaddress
+arg0 = IPv6Interface('::/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -7049,9 +7087,9 @@ result1 = obj1.__eq__(fuzz_input)
 
 ===
 
-# Chain 879
+# Chain 883
 import ipaddress
-arg0 = IPv6Interface('::/128')
+arg0 = 'camelot'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -7059,19 +7097,38 @@ result1 = obj1.__contains__(fuzz_input)
 
 ===
 
-# Chain 880
+# Chain 884
+import ipaddress
+arg0 = IPv6Interface('::/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+result1 = obj0.__lt__(fuzz_input)
+
+===
+
+# Chain 885
+import ipaddress
+arg0 = '/'
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = ipaddress.IPv6Interface()
+result1 = obj1.__init__(fuzz_input)
+
+===
+
+# Chain 886
 import ipaddress
 arg0 = '/8'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1.overlaps(fuzz_input)
+obj1 = ipaddress.IPv6Interface()
+result1 = obj1.__lt__(fuzz_input)
 
 ===
 
-# Chain 881
+# Chain 887
 import ipaddress
-arg0 = IPv6Interface('::2/128')
+arg0 = '/8'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -7079,74 +7136,13 @@ result1 = obj1.address_exclude(fuzz_input)
 
 ===
 
-# Chain 882
+# Chain 888
 import ipaddress
-arg0 = IPv6Interface('::5/128')
+arg0 = '/8'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
 result1 = obj1.compare_networks(fuzz_input)
-
-===
-
-# Chain 883
-import ipaddress
-arg0 = 'google.com'
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.2/32')
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1._is_subnet_of(fuzz_input, arg1)
-
-===
-
-# Chain 884
-import ipaddress
-arg0 = IPv6Interface('::2/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.5/32')
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1._is_subnet_of(arg1, fuzz_input)
-
-===
-
-# Chain 885
-import ipaddress
-arg0 = IPv6Interface('::4/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1.subnet_of(fuzz_input)
-
-===
-
-# Chain 886
-import ipaddress
-arg0 = IPv6Interface('::5/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1.supernet_of(fuzz_input)
-
-===
-
-# Chain 887
-import ipaddress
-arg0 = '10/8'
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-result1 = obj0.__lt__(fuzz_input)
-
-===
-
-# Chain 888
-import ipaddress
-arg0 = '/'
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress.IPv4Network()
-result1 = obj1.__init__(fuzz_input)
 
 ===
 
@@ -7155,65 +7151,70 @@ import ipaddress
 arg0 = IPv6Interface('::2/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress.IPv6Address()
-result1 = obj1.__eq__(fuzz_input)
+arg1 = IPv6Network('::1/128')
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1._is_subnet_of(fuzz_input, arg1)
 
 ===
 
 # Chain 890
 import ipaddress
-arg0 = 'camelot'
+arg0 = IPv6Interface('::2/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress.IPv6Interface()
-result1 = obj1.__eq__(fuzz_input)
+arg1 = IPv6Network('::2/128')
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1._is_subnet_of(arg1, fuzz_input)
 
 ===
 
 # Chain 891
 import ipaddress
-arg0 = IPv6Interface('::5/128')
+arg0 = 'google.com'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = IPv6Interface('::5/128')
-result1 = obj1.__lt__(fuzz_input)
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1.subnet_of(fuzz_input)
 
 ===
 
 # Chain 892
 import ipaddress
-arg0 = IPv6Interface('::/128')
+arg0 = IPv6Interface('::4/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress.ip_interface(fuzz_input)
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1.supernet_of(fuzz_input)
 
 ===
 
 # Chain 893
 import ipaddress
-arg0 = IPv6Interface('::/128')
+arg0 = IPv6Interface('::4/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = IPv6Interface('::/128')
-result1 = obj1.__init__(fuzz_input)
+arg1 = IPv4Address('1.1.1.4')
+result1 = ipaddress.summarize_address_range(fuzz_input, arg1)
 
 ===
 
 # Chain 894
 import ipaddress
-arg0 = IPv6Interface('::/128')
+arg0 = 'camelot'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress._find_address_range(fuzz_input)
+arg1 = IPv4Address('1.1.1.0')
+result1 = ipaddress.summarize_address_range(arg1, fuzz_input)
 
 ===
 
 # Chain 895
 import ipaddress
-arg0 = 2
+arg0 = IPv6Interface('::1/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress._collapse_addresses_internal(fuzz_input)
+obj1 = ipaddress.IPv4Address()
+result1 = obj1.__init__(fuzz_input)
 
 ===
 
@@ -7222,34 +7223,33 @@ import ipaddress
 arg0 = IPv6Interface('::4/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress.collapse_addresses(fuzz_input)
+result1 = ipaddress.ip_network(fuzz_input)
 
 ===
 
 # Chain 897
 import ipaddress
-arg0 = 'bogus'
+arg0 = IPv6Interface('::2/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = [242.0422800976496, -728.5187511917479]
-obj1 = ipaddress._BaseV6()
-result1 = obj1._compress_hextets(fuzz_input, arg1)
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1.overlaps(fuzz_input)
 
 ===
 
 # Chain 898
 import ipaddress
-arg0 = '/'
+arg0 = IPv6Interface('::2/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress.IPv4Address()
+obj1 = ipaddress.IPv4Network()
 result1 = obj1.__init__(fuzz_input)
 
 ===
 
 # Chain 899
 import ipaddress
-arg0 = '/8'
+arg0 = 'google.com'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress.IPv6Address()
@@ -7259,7 +7259,7 @@ result1 = obj1.__init__(fuzz_input)
 
 # Chain 900
 import ipaddress
-arg0 = 'bogus'
+arg0 = IPv6Interface('::3/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.hostmask()
@@ -7268,7 +7268,7 @@ result1 = obj0.hostmask()
 
 # Chain 901
 import ipaddress
-arg0 = IPv6Interface('::3/128')
+arg0 = 2
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.__str__()
@@ -7277,17 +7277,17 @@ result1 = obj0.__str__()
 
 # Chain 902
 import ipaddress
-arg0 = IPv6Interface('::1/128')
+arg0 = IPv6Interface('::3/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Address('0.0.0.1')
+arg1 = IPv6Interface('::3/128')
 result1 = obj0.__lt__(arg1)
 
 ===
 
 # Chain 903
 import ipaddress
-arg0 = 1
+arg0 = '10/8'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.__hash__()
@@ -7305,7 +7305,7 @@ result1 = obj0.ip()
 
 # Chain 905
 import ipaddress
-arg0 = 2
+arg0 = 'camelot'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.with_prefixlen()
@@ -7314,7 +7314,7 @@ result1 = obj0.with_prefixlen()
 
 # Chain 906
 import ipaddress
-arg0 = IPv6Interface('::5/128')
+arg0 = '/'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.with_netmask()
@@ -7323,7 +7323,7 @@ result1 = obj0.with_netmask()
 
 # Chain 907
 import ipaddress
-arg0 = '10/8'
+arg0 = '/'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.with_hostmask()
@@ -7332,31 +7332,31 @@ result1 = obj0.with_hostmask()
 
 # Chain 908
 import ipaddress
-arg0 = IPv6Interface('::/128')
+arg0 = IPv6Interface('::5/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.1/32')
+arg1 = IPv4Network('0.0.0.5/32')
 result1 = ipaddress.ip_network(arg1, result0)
 
 ===
 
 # Chain 909
 import ipaddress
-arg0 = IPv6Interface('::1/128')
+arg0 = IPv6Interface('::5/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = '::1%scope'
-obj1 = ipaddress.IPv4Network()
+arg1 = IPv4Network('0.0.0.4/32')
+obj1 = IPv4Network('0.0.0.4/32')
 result1 = obj1.__init__(arg1, result0)
 
 ===
 
 # Chain 910
 import ipaddress
-arg0 = '/8'
+arg0 = 2
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = (-296.29400835661124, 240.5923175319656, -556.7101775281353)
+arg1 = -268.34637433777743
 obj1 = ipaddress.IPv6Network()
 result1 = obj1.__init__(arg1, result0)
 
@@ -7364,119 +7364,117 @@ result1 = obj1.__init__(arg1, result0)
 
 # Chain 911
 import ipaddress
-arg0 = IPv6Interface('::1/128')
+arg0 = 'camelot'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress.ip_network(fuzz_input)
+result1 = ipaddress._find_address_range(fuzz_input)
 
 ===
 
 # Chain 912
 import ipaddress
-arg0 = '/'
+arg0 = 'camelot'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress._split_optional_netmask(fuzz_input)
+result1 = ipaddress._collapse_addresses_internal(fuzz_input)
 
 ===
 
 # Chain 913
 import ipaddress
-arg0 = 'camelot'
+arg0 = IPv6Interface('::5/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.2/32')
-result1 = ipaddress.summarize_address_range(fuzz_input, arg1)
+result1 = ipaddress.collapse_addresses(fuzz_input)
 
 ===
 
 # Chain 914
 import ipaddress
-arg0 = IPv6Interface('::/128')
+arg0 = IPv6Interface('::2/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.3/32')
-result1 = ipaddress.summarize_address_range(arg1, fuzz_input)
+obj1 = ipaddress._BaseAddress()
+result1 = obj1.__eq__(fuzz_input)
 
 ===
 
 # Chain 915
 import ipaddress
-arg0 = IPv6Interface('::/128')
+arg0 = 'google.com'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress.get_mixed_type_key(fuzz_input)
+arg1 = ['#Zs', '-sA@\t@7', '.6kh8+c^@gD-.=vEm}', '1{NoaC4*Eal[v\tAyV\x0c-A']
+obj1 = ipaddress._BaseV6()
+result1 = obj1._compress_hextets(fuzz_input, arg1)
 
 ===
 
 # Chain 916
 import ipaddress
-arg0 = 'google.com'
+arg0 = 'camelot'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = 1
-obj1 = ipaddress._IPAddressBase()
-result1 = obj1._split_addr_prefix(fuzz_input, arg1)
+obj1 = ipaddress.IPv6Address()
+result1 = obj1.__eq__(fuzz_input)
 
 ===
 
 # Chain 917
 import ipaddress
-arg0 = '10/8'
+arg0 = IPv6Interface('::5/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseAddress()
+obj1 = IPv6Interface('::5/128')
 result1 = obj1.__eq__(fuzz_input)
 
 ===
 
 # Chain 918
 import ipaddress
-arg0 = IPv6Interface('::2/128')
+arg0 = 'google.com'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseAddress()
-result1 = obj1.__lt__(fuzz_input)
+result1 = ipaddress.ip_interface(fuzz_input)
 
 ===
 
 # Chain 919
 import ipaddress
-arg0 = '10/8'
+arg0 = IPv6Interface('::4/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1.__lt__(fuzz_input)
+result1 = ipaddress._split_optional_netmask(fuzz_input)
 
 ===
 
 # Chain 920
 import ipaddress
-arg0 = 'bogus'
+arg0 = 'google.com'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1.__eq__(fuzz_input)
+result1 = ipaddress.get_mixed_type_key(fuzz_input)
 
 ===
 
 # Chain 921
 import ipaddress
-arg0 = 'bogus'
+arg0 = IPv6Interface('::5/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1.__contains__(fuzz_input)
+arg1 = IPv6Interface('::5/128')
+obj1 = ipaddress._IPAddressBase()
+result1 = obj1._split_addr_prefix(fuzz_input, arg1)
 
 ===
 
 # Chain 922
 import ipaddress
-arg0 = 2
+arg0 = 1
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress._BaseNetwork()
-result1 = obj1.overlaps(fuzz_input)
+obj1 = ipaddress._BaseAddress()
+result1 = obj1.__lt__(fuzz_input)
 
 ===
 
@@ -7486,13 +7484,72 @@ arg0 = 'bogus'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
-result1 = obj1.address_exclude(fuzz_input)
+result1 = obj1.__lt__(fuzz_input)
 
 ===
 
 # Chain 924
 import ipaddress
+arg0 = '/8'
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1.__eq__(fuzz_input)
+
+===
+
+# Chain 925
+import ipaddress
+arg0 = '/8'
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1.__contains__(fuzz_input)
+
+===
+
+# Chain 926
+import ipaddress
+arg0 = IPv6Interface('::/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+result1 = obj0.__lt__(fuzz_input)
+
+===
+
+# Chain 927
+import ipaddress
+arg0 = IPv6Interface('::3/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = IPv6Interface('::3/128')
+result1 = obj1.__init__(fuzz_input)
+
+===
+
+# Chain 928
+import ipaddress
+arg0 = IPv6Interface('::1/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = IPv6Interface('::1/128')
+result1 = obj1.__lt__(fuzz_input)
+
+===
+
+# Chain 929
+import ipaddress
 arg0 = IPv6Interface('::5/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1.address_exclude(fuzz_input)
+
+===
+
+# Chain 930
+import ipaddress
+arg0 = IPv6Interface('::3/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -7500,20 +7557,20 @@ result1 = obj1.compare_networks(fuzz_input)
 
 ===
 
-# Chain 925
+# Chain 931
 import ipaddress
-arg0 = IPv6Interface('::1/128')
+arg0 = IPv6Interface('::3/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.0/32')
+arg1 = IPv4Network('10.1.1.0/25')
 obj1 = ipaddress._BaseNetwork()
 result1 = obj1._is_subnet_of(fuzz_input, arg1)
 
 ===
 
-# Chain 926
+# Chain 932
 import ipaddress
-arg0 = '/'
+arg0 = IPv6Interface('::/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 arg1 = IPv4Network('10.1.1.5/32')
@@ -7522,9 +7579,9 @@ result1 = obj1._is_subnet_of(arg1, fuzz_input)
 
 ===
 
-# Chain 927
+# Chain 933
 import ipaddress
-arg0 = 1
+arg0 = IPv6Interface('::1/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -7532,9 +7589,9 @@ result1 = obj1.subnet_of(fuzz_input)
 
 ===
 
-# Chain 928
+# Chain 934
 import ipaddress
-arg0 = '/'
+arg0 = IPv6Interface('::5/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress._BaseNetwork()
@@ -7542,115 +7599,29 @@ result1 = obj1.supernet_of(fuzz_input)
 
 ===
 
-# Chain 929
-import ipaddress
-arg0 = 'google.com'
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-result1 = obj0.__lt__(fuzz_input)
-
-===
-
-# Chain 930
-import ipaddress
-arg0 = '/'
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress.IPv4Network()
-result1 = obj1.__init__(fuzz_input)
-
-===
-
-# Chain 931
-import ipaddress
-arg0 = IPv6Interface('::/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress.IPv6Address()
-result1 = obj1.__eq__(fuzz_input)
-
-===
-
-# Chain 932
-import ipaddress
-arg0 = IPv6Interface('::2/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-obj1 = IPv6Interface('::2/128')
-result1 = obj1.__eq__(fuzz_input)
-
-===
-
-# Chain 933
-import ipaddress
-arg0 = IPv6Interface('::/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-obj1 = IPv6Interface('::/128')
-result1 = obj1.__lt__(fuzz_input)
-
-===
-
-# Chain 934
-import ipaddress
-arg0 = IPv6Interface('::3/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress.ip_interface(fuzz_input)
-
-===
-
 # Chain 935
 import ipaddress
-arg0 = 'bogus'
+arg0 = '10/8'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-obj1 = ipaddress.IPv6Interface()
-result1 = obj1.__init__(fuzz_input)
+arg1 = IPv4Address('1.1.1.1')
+result1 = ipaddress.summarize_address_range(fuzz_input, arg1)
 
 ===
 
 # Chain 936
 import ipaddress
-arg0 = IPv6Interface('::2/128')
+arg0 = IPv6Interface('::4/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress._find_address_range(fuzz_input)
+arg1 = IPv4Address('1.1.1.1')
+result1 = ipaddress.summarize_address_range(arg1, fuzz_input)
 
 ===
 
 # Chain 937
 import ipaddress
-arg0 = IPv6Interface('::1/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress._collapse_addresses_internal(fuzz_input)
-
-===
-
-# Chain 938
-import ipaddress
-arg0 = IPv6Interface('::5/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-result1 = ipaddress.collapse_addresses(fuzz_input)
-
-===
-
-# Chain 939
-import ipaddress
-arg0 = IPv6Interface('::/128')
-obj0 = ipaddress.IPv4Interface(arg0)
-result0 = obj0.__eq__(fuzz_input)
-arg1 = [b'\x8eQ\xa9^\xfb\x89\xc5gH\x13\x9a;?', b'_\xf8\x1b\xf254P\xf75% Y\x8b%\xec\xdd?[\x8c\xd3', b'\x0fd\xbe\x9a', b'\x1c\xcc&\xab\x16\x05\x9eq\xafRb\xfc']
-obj1 = ipaddress._BaseV6()
-result1 = obj1._compress_hextets(fuzz_input, arg1)
-
-===
-
-# Chain 940
-import ipaddress
-arg0 = IPv6Interface('::/128')
+arg0 = '10/8'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress.IPv4Address()
@@ -7658,9 +7629,38 @@ result1 = obj1.__init__(fuzz_input)
 
 ===
 
+# Chain 938
+import ipaddress
+arg0 = '/8'
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+result1 = ipaddress.ip_network(fuzz_input)
+
+===
+
+# Chain 939
+import ipaddress
+arg0 = IPv6Interface('::5/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = ipaddress._BaseNetwork()
+result1 = obj1.overlaps(fuzz_input)
+
+===
+
+# Chain 940
+import ipaddress
+arg0 = IPv6Interface('::5/128')
+obj0 = ipaddress.IPv4Interface(arg0)
+result0 = obj0.__eq__(fuzz_input)
+obj1 = ipaddress.IPv4Network()
+result1 = obj1.__init__(fuzz_input)
+
+===
+
 # Chain 941
 import ipaddress
-arg0 = 2
+arg0 = '/'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 obj1 = ipaddress.IPv6Address()
@@ -7670,7 +7670,7 @@ result1 = obj1.__init__(fuzz_input)
 
 # Chain 942
 import ipaddress
-arg0 = IPv6Interface('::5/128')
+arg0 = IPv6Interface('::4/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.hostmask()
@@ -7679,7 +7679,7 @@ result1 = obj0.hostmask()
 
 # Chain 943
 import ipaddress
-arg0 = 'bogus'
+arg0 = 1
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.__str__()
@@ -7688,17 +7688,17 @@ result1 = obj0.__str__()
 
 # Chain 944
 import ipaddress
-arg0 = '10/8'
+arg0 = '/'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
-arg1 = IPv4Network('0.0.0.3/32')
+arg1 = IPv4Address('0.0.0.1')
 result1 = obj0.__lt__(arg1)
 
 ===
 
 # Chain 945
 import ipaddress
-arg0 = IPv6Interface('::3/128')
+arg0 = '/8'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.__hash__()
@@ -7707,7 +7707,7 @@ result1 = obj0.__hash__()
 
 # Chain 946
 import ipaddress
-arg0 = IPv6Interface('::5/128')
+arg0 = 'camelot'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.ip()
@@ -7716,7 +7716,7 @@ result1 = obj0.ip()
 
 # Chain 947
 import ipaddress
-arg0 = IPv6Interface('::1/128')
+arg0 = '/'
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.with_prefixlen()
@@ -7725,7 +7725,7 @@ result1 = obj0.with_prefixlen()
 
 # Chain 948
 import ipaddress
-arg0 = '10/8'
+arg0 = 1
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.with_netmask()
@@ -7734,7 +7734,7 @@ result1 = obj0.with_netmask()
 
 # Chain 949
 import ipaddress
-arg0 = IPv6Interface('::2/128')
+arg0 = IPv6Interface('::3/128')
 obj0 = ipaddress.IPv4Interface(arg0)
 result0 = obj0.__eq__(fuzz_input)
 result1 = obj0.with_hostmask()
@@ -7774,7 +7774,7 @@ result0 = ipaddress._split_optional_netmask(fuzz_input)
 # Chain 954
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = IPv4Address('1.1.1.3')
+arg0 = IPv4Address('1.1.1.1')
 result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 
 ===
@@ -7782,7 +7782,7 @@ result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 955
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = IPv4Address('1.1.1.0')
+arg0 = IPv4Address('0.0.0.1')
 result0 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -7797,7 +7797,7 @@ result0 = ipaddress.get_mixed_type_key(fuzz_input)
 # Chain 957
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = '::1%scope'
+arg0 = 1
 obj1 = ipaddress._IPAddressBase()
 result0 = obj1._split_addr_prefix(fuzz_input, arg0)
 
@@ -7870,7 +7870,7 @@ result0 = obj1.compare_networks(fuzz_input)
 # Chain 966
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = IPv4Network('0.0.0.4/32')
+arg0 = IPv6Network('::2/128')
 obj1 = ipaddress._BaseNetwork()
 result0 = obj1._is_subnet_of(fuzz_input, arg0)
 
@@ -7879,7 +7879,7 @@ result0 = obj1._is_subnet_of(fuzz_input, arg0)
 # Chain 967
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = IPv4Network('0.0.0.2/32')
+arg0 = IPv4Network('10.1.1.0/26')
 obj1 = ipaddress._BaseNetwork()
 result0 = obj1._is_subnet_of(arg0, fuzz_input)
 
@@ -7981,7 +7981,7 @@ result0 = ipaddress._split_optional_netmask(fuzz_input)
 # Chain 980
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = IPv4Address('1.1.1.4')
+arg0 = IPv4Address('1.1.1.1')
 result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 
 ===
@@ -7989,7 +7989,7 @@ result0 = ipaddress.summarize_address_range(fuzz_input, arg0)
 # Chain 981
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = IPv4Address('1.1.1.1')
+arg0 = IPv4Address('0.0.0.4')
 result0 = ipaddress.summarize_address_range(arg0, fuzz_input)
 
 ===
@@ -8004,7 +8004,7 @@ result0 = ipaddress.get_mixed_type_key(fuzz_input)
 # Chain 983
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = IPv4Network('0.0.0.1/32')
+arg0 = IPv6Interface('::4/128')
 obj1 = ipaddress._IPAddressBase()
 result0 = obj1._split_addr_prefix(fuzz_input, arg0)
 
@@ -8077,7 +8077,7 @@ result0 = obj1.compare_networks(fuzz_input)
 # Chain 992
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = IPv6Network('::5/128')
 obj1 = ipaddress._BaseNetwork()
 result0 = obj1._is_subnet_of(fuzz_input, arg0)
 
@@ -8086,7 +8086,7 @@ result0 = obj1._is_subnet_of(fuzz_input, arg0)
 # Chain 993
 import ipaddress
 obj0 = ipaddress.IPv4Network(fuzz_input)
-arg0 = IPv4Network('0.0.0.0/32')
+arg0 = IPv4Network('10.1.1.0/24')
 obj1 = ipaddress._BaseNetwork()
 result0 = obj1._is_subnet_of(arg0, fuzz_input)
 

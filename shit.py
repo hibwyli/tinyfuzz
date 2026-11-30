@@ -1076,6 +1076,21 @@ def decode(t, data):
 
 
 '''
+ignore_names = set(expected_exceptions)
+for api in all_apis:
+    for exc in api.get("exceptions", []):
+        name = findall(r"^[A-Za-z_][\w.]*", exc)
+        if name:
+            ignore_names.add(name[0])
+
+fuzz += f"IGNORE_NAMES = {ignore_names!r}\n\n\n"
+fuzz += '''def ignored(e):
+    cls = type(e)
+    return (cls.__name__ in IGNORE_NAMES or
+            f"{cls.__module__}.{cls.__name__}" in IGNORE_NAMES)
+
+
+'''
 fuzz += f"MODULE_NAMES = {modules!r}\n\n"
 for idx, code in valid_chains:
     fuzz_type = full_chains[idx]["fuzz_point"]["input_type"]
@@ -1084,7 +1099,8 @@ for idx, code in valid_chains:
     fuzz += "    try:\n"
     for line in code.splitlines():
         fuzz += "        " + line + "\n"
-    fuzz += "    except IGNORE:\n        pass\n\n"
+    fuzz += "    except Exception as e:\n"
+    fuzz += "        if not ignored(e):\n            raise\n\n"
 
 fuzz += "CHAINS = {" + ", ".join(f"{i}: chain_{i}" for i, _ in valid_chains) + "}\n\n"
 fuzz += '''if any(a.startswith("--chain=") for a in sys.argv):
